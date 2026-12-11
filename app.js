@@ -6,6 +6,7 @@ const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
 const WEEKDAYS = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
 const WEEKDAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const FIRST_YEAR = 2026;
+const DEFAULT_REGION = "Comunidad de Madrid";
 const BASE_BALANCE = 24;
 const MAX_MUNICIPAL_HOLIDAYS = 2;
 const MAX_CUSTOM_HOLIDAYS = 6;
@@ -20,9 +21,9 @@ const HOLIDAY_TYPES = {
 const STORAGE_KEY = "vacation-calculator";
 
 // ---- Estado ----
-let state = {
+const state = {
   planningYear: String(FIRST_YEAR),
-  region: "Comunidad de Madrid",
+  region: DEFAULT_REGION,
   customHolidays: [],           // calendario personalizado, por fecha y territorio
   municipalHolidays: [],        // festivos añadidos por fecha y territorio
   customOverrides: {},          // regiones con calendario personalizado, por año
@@ -38,7 +39,23 @@ function parseISO(iso) {
 }
 
 function weekdayName(iso) {
-  return WEEKDAY_NAMES[(parseISO(iso).getDay() + 6) % 7];
+  return WEEKDAY_NAMES[mondayIndex(parseISO(iso).getDay())];
+}
+
+function mondayIndex(weekday) {
+  return (weekday + 6) % 7;
+}
+
+function toISO(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function monthGrid(year, month) {
+  const offset = mondayIndex(new Date(year, month, 1).getDay());
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  const previousLastDay = new Date(year, month, 0).getDate();
+  const trailingDays = (7 - (offset + lastDay) % 7) % 7;
+  return { firstOutsideDay: previousLastDay - offset + 1, previousLastDay, lastDay, trailingDays };
 }
 
 function formatDayMonth(iso) {
@@ -67,9 +84,12 @@ function isAvailableYear(year) {
   return Number.isInteger(year) && year >= FIRST_YEAR && year <= lastAvailableYear();
 }
 
-function isWeekendDay(iso) {
-  const dayOfMonth = parseISO(iso).getDay();
-  return dayOfMonth === 0 || dayOfMonth === 6;
+function isWeekend(weekday) {
+  return weekday === 0 || weekday === 6;
+}
+
+function balanceStart(year) {
+  return state.balanceStarts[year] || `${year}-03-01`;
 }
 
 function usesCustomHolidays(year) {
@@ -103,12 +123,16 @@ function escapeHtml(text) {
 }
 
 function isBookable(iso) {
-  return !isWeekendDay(iso) && !holidayForDate(iso);
+  return !isWeekend(parseISO(iso).getDay()) && !holidayForDate(iso);
 }
 
 function dateWeight(iso) {
-  if (!isBookable(iso)) return 0;
-  return SPECIAL_WEIGHTS[iso.slice(5)] ?? (parseISO(iso).getDay() === 5 ? FRIDAY_WEIGHT : 1);
+  const weekday = parseISO(iso).getDay();
+  return isWeekend(weekday) || holidayForDate(iso) ? 0 : workingDayWeight(iso, weekday);
+}
+
+function workingDayWeight(iso, weekday) {
+  return SPECIAL_WEIGHTS[iso.slice(5)] ?? (weekday === 5 ? FRIDAY_WEIGHT : 1);
 }
 
 // ---- Persistencia ----
@@ -147,7 +171,7 @@ const $localHolidayList = document.getElementById("local-holiday-list");
 const $localHolidayCoverage = document.getElementById("local-holiday-coverage");
 const $yearNotice = document.getElementById("year-notice");
 const $calendar = document.getElementById("calendar");
-const $legend = document.getElementById("legend");
+const $legendRegion = document.getElementById("legend-region");
 const $balanceSummary = document.getElementById("balance-summary");
 const $weightBreakdown = document.getElementById("weight-breakdown");
 const $weightBreakdownRows = document.getElementById("weight-breakdown-rows");
@@ -188,7 +212,8 @@ function isCurrentHoliday(holiday) {
 }
 
 function renderLocalSources() {
-  const sources = REGIONS.filter((region) => region !== state.region).filter((region) => {
+  const sources = REGIONS.filter((region) => {
+    if (region === state.region) return false;
     const count = regionalHolidayEntries(state.planningYear, region).length;
     return count > 0 && count <= MAX_CUSTOM_HOLIDAYS;
   });
@@ -202,18 +227,12 @@ function renderLocalSources() {
 
 function renderControls() {
   renderYearSelector();
-  $region.innerHTML = REGIONS.map((region) =>
-    `<option value="${region}">${region}</option>`).join("");
   $region.value = state.region;
+  $legendRegion.textContent = state.region;
   renderLocalSources();
 
-  $baseBalance.value = BASE_BALANCE;
   $carryoverUnits.value = state.carryoverUnits[state.planningYear] ?? 0;
-  setDateControl($balanceStartDate, state.balanceStarts[state.planningYear] || `${state.planningYear}-03-01`);
-  const pendingDate = $localHolidayDate.value;
-  setDateControl($localHolidayDate, pendingDate.startsWith(`${state.planningYear}-`) ? pendingDate : "");
-  const pendingCustomDate = $customDate.value;
-  setDateControl($customDate, pendingCustomDate.startsWith(`${state.planningYear}-`) ? pendingCustomDate : "");
+  setDateControl($balanceStartDate, balanceStart(state.planningYear));
   const customCalendar = usesCustomHolidays(state.planningYear);
   $customRegional.checked = customCalendar;
   const cal = CALENDARS[state.planningYear];
@@ -239,26 +258,22 @@ function renderDatePicker() {
     html += renderDatePickerMonth(year, month);
   }
   $datePickerDays.innerHTML = html;
-  const days = [...$datePickerDays.querySelectorAll("button:not(:disabled)")];
-  const activeDay = days.find((day) => day.dataset.date === datePickerTrigger.value) || days[0];
+  const activeDay = $datePickerDays.querySelector('button[aria-pressed="true"]:enabled')
+    || $datePickerDays.querySelector("button:enabled");
   activeDay.tabIndex = 0;
   return activeDay;
 }
 
 function renderDatePickerMonth(year, month) {
-  const monthNumber = String(month + 1).padStart(2, "0");
-  const offset = (new Date(year, month, 1).getDay() + 6) % 7;
-  const lastDay = new Date(year, month + 1, 0).getDate();
-  const previousLastDay = new Date(year, month, 0).getDate();
-  const trailingDays = (7 - (offset + lastDay) % 7) % 7;
+  const { firstOutsideDay, previousLastDay, lastDay, trailingDays } = monthGrid(year, month);
 
   let html = `<section class="date-picker-month"><h4>${MONTHS[month]}</h4><div class="grid">`;
   html += WEEKDAYS.map((day) => `<span class="weekday-header" aria-hidden="true">${day}</span>`).join("");
-  for (let day = previousLastDay - offset + 1; day <= previousLastDay; day++) {
+  for (let day = firstOutsideDay; day <= previousLastDay; day++) {
     html += `<span class="date-picker-outside" aria-hidden="true">${day}</span>`;
   }
   for (let day = 1; day <= lastDay; day++) {
-    const iso = `${year}-${monthNumber}-${String(day).padStart(2, "0")}`;
+    const iso = toISO(year, month, day);
     const disabled = datePickerTrigger === $balanceStartDate && month === 2 && day > 1 ? "disabled" : "";
     html += `<button type="button" class="date-picker-day" data-date="${iso}" tabindex="-1" ${disabled}
       aria-label="${weekdayName(iso)} ${formatDate(iso)}" aria-pressed="${iso === datePickerTrigger.value}">${day}</button>`;
@@ -291,24 +306,6 @@ function openDatePicker(control) {
   const room = document.documentElement.clientWidth - control.getBoundingClientRect().left - 8;
   $datePicker.style.left = `${Math.min(0, room - $datePicker.offsetWidth)}px`;
   initialDay.focus();
-}
-
-function renderLegend() {
-  $legend.innerHTML = `
-    <div class="legend-row">
-      <span><i class="legend-swatch national-holiday"></i> Nacional</span>
-      <span><i class="legend-swatch regional"></i> ${state.region}</span>
-      <span><i class="legend-swatch local"></i> Festivo local</span>
-      <span><i class="legend-swatch selected"></i> Escogido</span>
-    </div>
-    <div class="carryover-info">
-      <p>Antes de «Inicio del saldo», los días se cargan al año anterior.</p>
-      <div class="legend-row">
-        <span><i class="legend-swatch unlimited"></i> Sin límite hasta el 7/1</span>
-        <span><i class="legend-swatch max-2"></i> Máx. 2 días del 8/1 al 28/2</span>
-      </div>
-    </div>
-  `;
 }
 
 function matchHolidayDates(localDates, referenceDates) {
@@ -400,11 +397,13 @@ function renderMunicipalHolidays() {
     }).join("");
 }
 
-function renderDayCell(iso, dayOfMonth) {
+function renderDayCell(iso, dayOfMonth, selected) {
   const dateYear = iso.slice(0, 4);
   const holiday = holidayForDate(iso);
-  const yearSelection = new Set(state.selections[dateYear] || []);
-  const startDate = state.balanceStarts[dateYear] || `${dateYear}-03-01`;
+  const weekday = parseISO(iso).getDay();
+  const weekend = isWeekend(weekday);
+  const disabled = holiday || weekend;
+  const weight = disabled ? 0 : workingDayWeight(iso, weekday);
 
   let classes = "calendar-day";
   let title = "";
@@ -412,12 +411,13 @@ function renderDayCell(iso, dayOfMonth) {
     const type = HOLIDAY_TYPES[holiday.type];
     classes += ` ${type.className}`;
     title = `${type.label} · ${holiday.name}`;
-  } else if (isWeekendDay(iso)) {
+  } else if (weekend) {
     classes += " weekend";
   } else {
     classes += " bookable";
-    title = `Peso: ${fmtNum(dateWeight(iso))} ud`;
+    title = `Peso: ${fmtNum(weight)} ud`;
     // Días antes del "inicio del saldo": cargo al saldo del año anterior
+    const startDate = balanceStart(dateYear);
     if (iso < startDate) {
       if (iso <= `${dateYear}-01-07`) {
         classes += " unlimited";
@@ -431,51 +431,37 @@ function renderDayCell(iso, dayOfMonth) {
     }
   }
 
-  if (yearSelection.has(iso)) {
+  if (selected) {
     classes += " selected";
-    title = `Escogido · ${fmtNum(dateWeight(iso))} ud`;
+    title = `Escogido · ${fmtNum(weight)} ud`;
   }
 
   if (iso === TODAY) classes += " today";
 
-  const disabled = holiday || isWeekendDay(iso) ? "disabled" : "";
-  return `<button class="${classes}" data-iso="${iso}" title="${escapeHtml(title)}" ${disabled}><span class="day-number">${dayOfMonth}</span></button>`;
+  return `<button class="${classes}" data-iso="${iso}" title="${escapeHtml(title)}" ${disabled ? "disabled" : ""}><span class="day-number">${dayOfMonth}</span></button>`;
 }
 
-function renderMonth(monthIndex, planningYear) {
+function renderMonth(monthIndex, planningYear, selected) {
   let html = `<div class="month"><h4>${MONTHS[monthIndex]}</h4><div class="grid">`;
   html += WEEKDAYS.map((d) => `<span class="weekday-header">${d}</span>`).join("");
 
-  const offset = (new Date(planningYear, monthIndex, 1).getDay() + 6) % 7; // lunes primero
-  const daysInMonth = new Date(planningYear, monthIndex + 1, 0).getDate();
+  const { firstOutsideDay, previousLastDay, lastDay, trailingDays } = monthGrid(planningYear, monthIndex);
 
-  // Días finales del mes anterior
-  const daysInPreviousMonth = new Date(planningYear, monthIndex, 0).getDate();
-  for (let i = 0; i < offset; i++) {
-    const dayOfMonth = daysInPreviousMonth - offset + 1 + i;
+  for (let dayOfMonth = firstOutsideDay; dayOfMonth <= previousLastDay; dayOfMonth++) {
     html += `<span class="calendar-day outside-month"><span class="day-number">${dayOfMonth}</span></span>`;
   }
-
-  // Días del mes
-  for (let dayOfMonth = 1; dayOfMonth <= daysInMonth; dayOfMonth++) {
-    const iso = `${planningYear}-${String(monthIndex + 1).padStart(2, "0")}-${String(dayOfMonth).padStart(2, "0")}`;
-    html += renderDayCell(iso, dayOfMonth);
+  for (let dayOfMonth = 1; dayOfMonth <= lastDay; dayOfMonth++) {
+    const iso = toISO(planningYear, monthIndex, dayOfMonth);
+    html += renderDayCell(iso, dayOfMonth, selected.has(iso));
   }
-
-  // Relleno con los primeros días del mes siguiente
-  const cellCount = offset + daysInMonth;
-  const trailingCellCount = (7 - (cellCount % 7)) % 7;
-  for (let i = 1; i <= trailingCellCount; i++) {
-    html += `<span class="calendar-day outside-month"><span class="day-number">${i}</span></span>`;
+  for (let dayOfMonth = 1; dayOfMonth <= trailingDays; dayOfMonth++) {
+    html += `<span class="calendar-day outside-month"><span class="day-number">${dayOfMonth}</span></span>`;
   }
-
-  html += `</div></div>`;
-  return html;
+  return html + "</div></div>";
 }
 
 function renderPreviewHeading(year) {
-  const balanceStart = state.balanceStarts[year] || `${year}-03-01`;
-  const carryover = balanceStart > `${year}-01-01`
+  const carryover = balanceStart(year) > `${year}-01-01`
     ? `<span class="year-charge" title="Los días anteriores al inicio del saldo de ${year} se cargan a ${year - 1}.">Cargo a ${year - 1}</span>`
     : "";
   const note = CALENDARS[year]?.regions[state.region] ? "" : '<span class="year-note">Calendario provisional</span>';
@@ -485,41 +471,45 @@ function renderPreviewHeading(year) {
 function renderCalendar() {
   const planningYear = Number(state.planningYear);
   const nextYear = planningYear + 1;
+  const selected = new Set(selectedDates(planningYear));
   let html = `<h3 class="calendar-year">${planningYear}</h3>`;
 
   for (let monthIndex = 0; monthIndex < 12; monthIndex++) {
-    html += renderMonth(monthIndex, planningYear);
+    html += renderMonth(monthIndex, planningYear, selected);
   }
 
   // Enero y febrero del año siguiente se planifican desde el calendario actual
+  const nextSelected = new Set(selectedDates(nextYear));
   html += renderPreviewHeading(nextYear);
-  html += renderMonth(0, nextYear);
-  html += renderMonth(1, nextYear);
+  html += renderMonth(0, nextYear, nextSelected);
+  html += renderMonth(1, nextYear, nextSelected);
 
   $calendar.innerHTML = html;
 }
 
 function selectedDates(year) {
-  return (state.selections[year] || []).filter((iso) => iso.startsWith(`${year}-`));
+  return state.selections[year] || [];
 }
 
 function daysChargedTo(year) {
-  const balanceStart = state.balanceStarts[year] || `${year}-03-01`;
   const nextYear = Number(year) + 1;
-  const nextBalanceStart = state.balanceStarts[nextYear] || `${nextYear}-03-01`;
-  return selectedDates(year).filter((iso) => iso >= balanceStart)
+  const start = balanceStart(year);
+  const nextBalanceStart = balanceStart(nextYear);
+  return selectedDates(year).filter((iso) => iso >= start)
     .concat(selectedDates(nextYear).filter((iso) => iso < nextBalanceStart));
 }
 
-function renderBalanceSummary() {
-  const startDate = state.balanceStarts[state.planningYear] || `${state.planningYear}-03-01`;
+function selectedDaysWithWeights() {
+  return daysChargedTo(state.planningYear).map((iso) => ({ iso, weight: dateWeight(iso) }));
+}
+
+function renderBalanceSummary(chargedDays = selectedDaysWithWeights()) {
+  const startDate = balanceStart(state.planningYear);
   const previousBalanceUsed = selectedDates(state.planningYear).filter((iso) => iso < startDate)
     .reduce((acc, iso) => acc + dateWeight(iso), 0);
-  const chargedDays = daysChargedTo(state.planningYear);
   const countsByWeight = new Map();
   let balanceUsed = 0;
-  for (const iso of chargedDays) {
-    const weight = dateWeight(iso);
+  for (const { weight } of chargedDays) {
     balanceUsed += weight;
     countsByWeight.set(weight, (countsByWeight.get(weight) ?? 0) + 1);
   }
@@ -538,19 +528,15 @@ function renderBalanceSummary() {
   }
   const visibleYear = Number(state.planningYear);
   const exceedsCarryoverLimit = [visibleYear, visibleYear + 1].some((year) => {
-    const balanceStart = state.balanceStarts[year] || `${year}-03-01`;
+    const start = balanceStart(year);
     const count = selectedDates(year).filter(
-      (iso) => iso >= `${year}-01-08` && iso <= `${year}-02-28` && iso < balanceStart && isBookable(iso),
+      (iso) => iso >= `${year}-01-08` && iso <= `${year}-02-28` && iso < start && isBookable(iso),
     ).length;
     return count > 2;
   });
   if (exceedsCarryoverLimit) {
     notices.push(`<div><span class="negative">${uiIcon("warning")} Violación de la regla de 2 días antes del 28/2</span></div>`);
   }
-  if (startDate > `${state.planningYear}-03-01`) {
-    notices.push(`<div><span></span><span class="negative">${uiIcon("warning")} El inicio del saldo no puede ser posterior al 1/3 (regla de los 2 días)</span></div>`);
-  }
-
   $balanceSummary.innerHTML = `
     <div><span>Saldo inicial</span><span>${fmtNum(initialBalance)} ud</span></div>
     <div><span>Días escogidos</span><span>${chargedDays.length}</span></div>
@@ -571,16 +557,15 @@ function weightRowClass(weight, holiday) {
   return "";
 }
 
-function renderSelectedDays() {
-  const yearSelection = daysChargedTo(state.planningYear).sort();
-  if (yearSelection.length === 0) {
+function renderSelectedDays(chargedDays) {
+  if (chargedDays.length === 0) {
     $selectedDaysList.innerHTML = '<tr><td class="empty-state" colspan="4">Todavía no hay días escogidos con cargo a este saldo.</td></tr>';
     return;
   }
-  $selectedDaysList.innerHTML = yearSelection.map((iso) => {
-    const weight = dateWeight(iso);
+  chargedDays.sort((a, b) => a.iso.localeCompare(b.iso));
+  $selectedDaysList.innerHTML = chargedDays.map(({ iso, weight }) => {
     const date = formatDate(iso);
-    return `<tr class="${weightRowClass(weight, !isBookable(iso))}">
+    return `<tr class="${weightRowClass(weight, weight === 0)}">
       <td class="badge-cell"><span class="day-badge">${weekdayName(iso)}</span></td>
       <td class="date-cell"><time datetime="${iso}">${date}</time></td>
       <td class="weight-cell">${fmtNum(weight)} ud</td>
@@ -589,12 +574,16 @@ function renderSelectedDays() {
   }).join("");
 }
 
+function renderSelection() {
+  const chargedDays = selectedDaysWithWeights();
+  renderBalanceSummary(chargedDays);
+  renderSelectedDays(chargedDays);
+}
+
 function renderAll() {
   renderControls();
-  renderLegend();
   renderCalendar();
-  renderBalanceSummary();
-  renderSelectedDays();
+  renderSelection();
   renderMunicipalHolidays();
   renderCustomHolidays();
 }
@@ -607,15 +596,16 @@ function renderWeights() {
     html += `<h4 class="month-title">${MONTHS[monthIndex]} ${planningYear}</h4><table class="weights-table"><tbody>`;
     const daysInMonth = new Date(planningYear, monthIndex + 1, 0).getDate();
     for (let dayOfMonth = 1; dayOfMonth <= daysInMonth; dayOfMonth++) {
-      const iso = `${planningYear}-${String(monthIndex + 1).padStart(2, "0")}-${String(dayOfMonth).padStart(2, "0")}`;
-      if (isWeekendDay(iso)) continue;
+      const iso = toISO(planningYear, monthIndex, dayOfMonth);
+      const weekday = parseISO(iso).getDay();
+      if (isWeekend(weekday)) continue;
       const holiday = holidayForDate(iso);
       const description = holiday ? escapeHtml(holiday.name) : "";
       const icon = holiday?.type === "local" ? `${uiIcon("pin")} ` : "";
-      const dayWeight = dateWeight(iso);
+      const dayWeight = holiday ? 0 : workingDayWeight(iso, weekday);
       const circleClass = holiday ? HOLIDAY_TYPES[holiday.type].className : "";
       html += `<tr class="${weightRowClass(dayWeight, Boolean(description))}">` +
-        `<td class="badge-cell"><span class="day-badge ${circleClass}">${weekdayName(iso)}</span></td>` +
+        `<td class="badge-cell"><span class="day-badge ${circleClass}">${WEEKDAY_NAMES[mondayIndex(weekday)]}</span></td>` +
         `<td class="date-cell">${formatDate(iso)}</td><td class="description-cell">${icon}${description}</td><td class="weight-cell">${fmtNum(dayWeight)}</td></tr>`;
     }
     html += `</tbody></table>`;
@@ -683,9 +673,7 @@ $datePickerDays.addEventListener("keydown", (event) => {
   event.preventDefault();
   const nextDate = parseISO(iso);
   nextDate.setDate(nextDate.getDate() + step);
-  const month = String(nextDate.getMonth() + 1).padStart(2, "0");
-  const day = String(nextDate.getDate()).padStart(2, "0");
-  const nextIso = `${nextDate.getFullYear()}-${month}-${day}`;
+  const nextIso = toISO(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate());
   const nextDay = $datePickerDays.querySelector(`[data-date="${nextIso}"]:not(:disabled)`);
   if (!nextDay) return;
   event.target.tabIndex = -1;
@@ -754,10 +742,15 @@ $carryoverUnits.addEventListener("change", () => {
   renderBalanceSummary();
 });
 
+function updateCalendarDay(button, selected) {
+  const iso = button.dataset.iso;
+  button.outerHTML = renderDayCell(iso, Number(iso.slice(8)), selected);
+}
+
 $calendar.addEventListener("click", (e) => {
-  const btn = e.target.closest(".calendar-day");
+  const btn = e.target.closest("button.bookable");
   const iso = btn?.dataset?.iso;
-  if (!iso || !isBookable(iso)) return;
+  if (!iso) return;
   // La selección pertenece al año del día (los meses extra del año siguiente
   // se guardan en la selección de ese año)
   const dateYear = iso.slice(0, 4);
@@ -766,10 +759,8 @@ $calendar.addEventListener("click", (e) => {
   const i = yearSelection.indexOf(iso);
   if (i >= 0) yearSelection.splice(i, 1); else yearSelection.push(iso);
   saveChange();
-  renderCalendar();
-  renderLegend();
-  renderBalanceSummary();
-  renderSelectedDays();
+  updateCalendarDay(btn, i < 0);
+  renderSelection();
 });
 
 $selectedDaysList.addEventListener("click", (e) => {
@@ -780,9 +771,9 @@ $selectedDaysList.addEventListener("click", (e) => {
   if (i < 0) return;
   yearSelection.splice(i, 1);
   saveChange();
-  renderCalendar();
-  renderBalanceSummary();
-  renderSelectedDays();
+  const button = $calendar.querySelector(`[data-iso="${iso}"]`);
+  if (button) updateCalendarDay(button, false);
+  renderSelection();
 });
 
 $weightsButton.addEventListener("click", openWeightsDialog);
@@ -805,9 +796,15 @@ document.getElementById("clear-selection-button").addEventListener("click", () =
   state.selections[state.planningYear] = [];
   state.selections[String(Number(state.planningYear) + 1)] = [];
   saveChange();
-  renderAll();
+  renderCalendar();
+  renderSelection();
 });
 
 // ---- Init ----
 loadState();
+$region.innerHTML = REGIONS.map((region) =>
+  `<option value="${region}">${region}</option>`).join("");
+$baseBalance.value = BASE_BALANCE;
+setDateControl($localHolidayDate, "");
+setDateControl($customDate, "");
 renderAll();

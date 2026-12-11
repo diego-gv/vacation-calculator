@@ -99,7 +99,7 @@
     </section>
     <section class="card">
       <h2 id="local-holidays-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg> Festivos locales</h2>
-      <p class="hint">Completa los festivos de la comunidad seleccionada con hasta dos fechas de tu localidad.</p>
+      <p>Completa los festivos de la comunidad seleccionada con hasta dos fechas de tu localidad.</p>
       <form class="holiday-form" id="municipal-holiday-form">
         <div class="date-field">
           <button type="button" class="secondary date-trigger" id="local-holiday-date" aria-labelledby="local-holidays-heading local-holiday-date" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
@@ -118,7 +118,7 @@
             Usar mis festivos
           </label>
         </div>
-        <p class="hint">Importa festivos regionales de otra comunidad o añade fechas manualmente, hasta seis en total. La lista las compara con los festivos de la comunidad seleccionada y de tu localidad.</p>
+        <p>Importa festivos regionales de otra comunidad o añade fechas manualmente, hasta seis en total. La lista las compara con los festivos de la comunidad seleccionada y de tu localidad.</p>
         <form class="holiday-form" id="custom-holiday-form">
           <div class="date-field">
             <button type="button" class="secondary date-trigger" id="custom-holiday-date" aria-labelledby="custom-holidays-heading custom-holiday-date" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
@@ -142,7 +142,21 @@
           <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Calendario</h2>
           <button id="weights-button" class="secondary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Ver pesos</button>
         </div>
-        <div class="legend" id="legend"></div>
+        <div class="legend">
+          <div class="legend-row">
+            <span><i class="legend-swatch national-holiday"></i> Nacional</span>
+            <span><i class="legend-swatch regional"></i> <span id="legend-region"></span></span>
+            <span><i class="legend-swatch local"></i> Festivo local</span>
+            <span><i class="legend-swatch selected"></i> Escogido</span>
+          </div>
+          <div class="carryover-info">
+            <p>Antes de «Inicio del saldo», los días se cargan al año anterior.</p>
+            <div class="legend-row">
+              <span><i class="legend-swatch unlimited"></i> Sin límite hasta el 7/1</span>
+              <span><i class="legend-swatch max-2"></i> Máx. 2 días del 8/1 al 28/2</span>
+            </div>
+          </div>
+        </div>
         <div id="calendar"></div>
       </section>
 

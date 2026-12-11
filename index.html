@@ -102,8 +102,12 @@
           <button type="button" class="secondary date-trigger" id="local-holiday-date" aria-labelledby="local-holidays-heading local-holiday-date" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
         </div>
         <input type="text" id="local-holiday-name" placeholder="Nombre (ej. Bando de la Huerta)">
-        <button id="add-local-holiday-button"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg> Añadir</button>
+        <div class="local-holiday-actions">
+          <button id="add-local-holiday-button"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg> Añadir</button>
+          <select id="local-region-source" title="Importar reemplaza la lista de festivos locales" aria-label="Importar festivos de otra comunidad y reemplazar la lista local"></select>
+        </div>
         <ul id="local-holiday-list" class="local-holiday-list"></ul>
+        <output id="local-holiday-coverage" class="local-holiday-coverage" role="status"></output>
       </div>
     </section>
 

@@ -38,9 +38,9 @@ function weekdayName(iso) {
   return WEEKDAY_NAMES[(parseISO(iso).getDay() + 6) % 7];
 }
 
-function formatShortDate(iso) {
+function formatDayMonth(iso) {
   const [, month, day] = iso.split("-");
-  return `${weekdayName(iso)} ${day}/${month}`;
+  return `${Number(day)} de ${MONTHS[Number(month) - 1].toLowerCase()}`;
 }
 
 function formatDate(iso) {
@@ -126,8 +126,10 @@ const $balanceStartDate = document.getElementById("balance-start");
 const $localHolidayDate = document.getElementById("local-holiday-date");
 const $localHolidayName = document.getElementById("local-holiday-name");
 const $localHolidayButton = document.getElementById("add-local-holiday-button");
+const $localRegionSource = document.getElementById("local-region-source");
 const $customRegional = document.getElementById("custom-regional");
 const $localHolidayList = document.getElementById("local-holiday-list");
+const $localHolidayCoverage = document.getElementById("local-holiday-coverage");
 const $yearNotice = document.getElementById("year-notice");
 const $calendar = document.getElementById("calendar");
 const $legend = document.getElementById("legend");
@@ -159,11 +161,33 @@ function renderYearSelector() {
   $planningYear.value = state.planningYear;
 }
 
+function regionalHolidayEntries(year, region) {
+  const official = CALENDARS[year]?.regions[region] ?? {};
+  return Object.entries(official).filter(([, holiday]) => holiday.type === "regional");
+}
+
+function isCurrentLocalHoliday(holiday) {
+  return holiday.region === state.region && holiday.iso.startsWith(`${state.planningYear}-`);
+}
+
+function renderLocalSources() {
+  const sources = REGIONS.filter((region) =>
+    region !== state.region && regionalHolidayEntries(state.planningYear, region).length > 0,
+  );
+  const available = sources.length > 0;
+  const placeholder = available ? "Importar" : "Sin festivos para importar";
+  $localRegionSource.innerHTML = `<option value="" selected disabled>${placeholder}</option>` + sources.map((region) =>
+    `<option value="${region}">${region}</option>`,
+  ).join("");
+  $localRegionSource.disabled = !available;
+}
+
 function renderControls() {
   renderYearSelector();
   $region.innerHTML = REGIONS.map((region) =>
     `<option value="${region}">${region}</option>`).join("");
   $region.value = state.region;
+  renderLocalSources();
 
   $baseBalance.value = state.annualBalances[state.planningYear] ?? 24;
   $carryoverUnits.value = state.carryoverUnits[state.planningYear] ?? 0;
@@ -267,15 +291,70 @@ function renderLegend() {
   `;
 }
 
+function matchRegionalHolidays(localDates, regionalDates) {
+  const remainingRegional = new Set(regionalDates);
+  const matches = new Map();
+  for (const date of localDates) {
+    if (remainingRegional.delete(date)) matches.set(date, date);
+  }
+
+  const locals = localDates.filter((date) => !matches.has(date)).sort();
+  const regionals = [...remainingRegional].sort();
+  const localsAreShorter = locals.length <= regionals.length;
+  const [shorter, longer] = localsAreShorter ? [locals, regionals] : [regionals, locals];
+  const shorterTimestamps = shorter.map((date) => Date.parse(date));
+  const longerTimestamps = longer.map((date) => Date.parse(date));
+  const costs = Array.from({ length: shorter.length + 1 }, () => Array(longer.length + 1).fill(Infinity));
+  costs[shorter.length].fill(0);
+
+  // Empareja todas las fechas de la lista corta y minimiza la distancia total.
+  const pairCost = (i, j) => Math.abs(shorterTimestamps[i] - longerTimestamps[j]) + costs[i + 1][j + 1];
+  for (let i = shorter.length - 1; i >= 0; i--) {
+    for (let j = longer.length - 1; j >= 0; j--) {
+      costs[i][j] = Math.min(pairCost(i, j), costs[i][j + 1]);
+    }
+  }
+  for (let i = 0, j = 0; i < shorter.length && j < longer.length; j++) {
+    if (pairCost(i, j) !== costs[i][j]) continue;
+    if (localsAreShorter) matches.set(shorter[i], longer[j]);
+    else matches.set(longer[j], shorter[i]);
+    i++;
+  }
+  return matches;
+}
+
 function renderLocalHolidays() {
   const sortedHolidays = state.localHolidays
-    .filter((holiday) => holiday.region === state.region && holiday.iso.startsWith(`${state.planningYear}-`))
+    .filter(isCurrentLocalHoliday)
     .sort((a, b) => a.iso.localeCompare(b.iso));
-  $localHolidayList.innerHTML = sortedHolidays.map((f) => `
+  const regionalHolidays = new Map(regionalHolidayEntries(state.planningYear, state.region));
+  const localDates = sortedHolidays.map((holiday) => holiday.iso);
+  const matches = matchRegionalHolidays(localDates, [...regionalHolidays.keys()]);
+  $localHolidayList.innerHTML = sortedHolidays.map((f) => {
+    const matchedDate = matches.get(f.iso);
+    const date = formatDayMonth(f.iso);
+    const match = matchedDate && matchedDate !== f.iso
+      ? `<span class="regional-arrow" role="img" aria-label="reemplaza a">→</span>
+        <span class="regional-match">${formatDayMonth(matchedDate)} · ${escapeHtml(regionalHolidays.get(matchedDate).name)}</span>`
+      : "";
+    return `
     <li>
-      <span class="detail">${uiIcon("pin")} ${formatShortDate(f.iso)} · ${escapeHtml(f.holidayName)}</span>
-      <button class="remove-button" title="Quitar" data-iso="${f.iso}">✕</button>
-    </li>`).join("");
+      <button class="remove-button" type="button" title="Quitar" aria-label="Quitar el ${date}" data-iso="${f.iso}">✕</button>
+      <span>${date} · ${escapeHtml(f.holidayName)}</span>
+      ${match}
+    </li>`;
+  }).join("");
+
+  $localHolidayCoverage.textContent = "";
+  if (regionalHolidays.size === 0 || (localDates.length === 0 && !replacesRegionalHolidays(state.planningYear))) return;
+  const assigned = new Set(matches.values());
+  const missing = [...regionalHolidays.keys()].filter((date) => !assigned.has(date));
+  const surplus = localDates.filter((date) => !matches.has(date));
+  if (missing.length > 0) {
+    $localHolidayCoverage.textContent = `Festivos regionales por cubrir (${missing.length}) · ${missing.map(formatDayMonth).join(", ")}`;
+  } else if (surplus.length > 0) {
+    $localHolidayCoverage.textContent = `Festivos locales de más (${surplus.length}) · ${surplus.map(formatDayMonth).join(", ")}`;
+  }
 }
 
 function renderDayCell(iso, dayOfMonth) {
@@ -567,6 +646,18 @@ $customRegional.addEventListener("change", () => {
   if ($customRegional.checked) regions.add(state.region);
   else regions.delete(state.region);
   state.regionalOverrides[state.planningYear] = [...regions];
+  saveChange();
+  renderAll();
+});
+
+$localRegionSource.addEventListener("change", () => {
+  const source = $localRegionSource.value;
+  if (!source || source === state.region) return;
+  const entries = regionalHolidayEntries(state.planningYear, source);
+  if (entries.length === 0) return;
+  const imported = entries
+    .map(([iso, holiday]) => ({ iso, holidayName: holiday.name, region: state.region }));
+  state.localHolidays = state.localHolidays.filter((holiday) => !isCurrentLocalHoliday(holiday)).concat(imported);
   saveChange();
   renderAll();
 });

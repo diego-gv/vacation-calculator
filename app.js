@@ -21,6 +21,7 @@ let state = {
   planningYear: String(FIRST_YEAR),
   region: "Comunidad de Madrid",
   localHolidays: [],           // [{ iso, nombre, region }] añadidos por el usuario
+  regionalOverrides: {},         // regiones con sustitución manual, por año
   annualBalances: { "2026": 24, "2027": 24 },
   carryoverUnits: { "2026": 0, "2027": 0 },              // días arrastrados del año anterior (+/-)
   balanceStarts: { "2026": "2026-03-01", "2027": "2027-03-01" }, // desde aquí solo cuenta el saldo del año
@@ -68,12 +69,19 @@ function isWeekendDay(iso) {
   return dayOfMonth === 0 || dayOfMonth === 6;
 }
 
+function replacesRegionalHolidays(year) {
+  return state.regionalOverrides[year]?.includes(state.region) ?? false;
+}
+
 // Las fechas extra usan los festivos de su propio año.
 function holidayForDate(iso) {
-  const official = CALENDARS[iso.slice(0, 4)]?.regions[state.region];
-  if (official?.[iso]) return official[iso];
+  const year = iso.slice(0, 4);
+  const official = CALENDARS[year]?.regions[state.region];
+  const holiday = official?.[iso];
+  if (holiday?.type === "national") return holiday;
   const fixed = !official && FIXED_NATIONAL_HOLIDAYS[iso.slice(5)];
   if (fixed) return { name: fixed, type: "national" };
+  if (!replacesRegionalHolidays(year)) return holiday;
   const local = state.localHolidays.find((holiday) => holiday.iso === iso && holiday.region === state.region);
   return local && { name: local.holidayName, type: "local" };
 }
@@ -118,6 +126,7 @@ const $balanceStartDate = document.getElementById("balance-start");
 const $localHolidayDate = document.getElementById("local-holiday-date");
 const $localHolidayName = document.getElementById("local-holiday-name");
 const $localHolidayButton = document.getElementById("add-local-holiday-button");
+const $customRegional = document.getElementById("custom-regional");
 const $localHolidayList = document.getElementById("local-holiday-list");
 const $yearNotice = document.getElementById("year-notice");
 const $calendar = document.getElementById("calendar");
@@ -161,11 +170,14 @@ function renderControls() {
   setDateControl($balanceStartDate, state.balanceStarts[state.planningYear] || `${state.planningYear}-03-01`);
   const pendingDate = $localHolidayDate.value;
   setDateControl($localHolidayDate, pendingDate.startsWith(`${state.planningYear}-`) ? pendingDate : "");
+  const customCalendar = replacesRegionalHolidays(state.planningYear);
+  $customRegional.checked = customCalendar;
   const cal = CALENDARS[state.planningYear];
   const source = cal?.regions[state.region] && cal.source;
+  const officialScope = customCalendar ? "Festivos nacionales" : "Festivos nacionales y regionales";
   $yearNotice.innerHTML = source
-    ? `Festivos nacionales y regionales según el <a href="${source}">calendario laboral oficial</a>.`
-    : "Calendario provisional. Incluye los festivos nacionales fijos y los festivos locales que añadas.";
+    ? `${officialScope} según el <a href="${source}">calendario laboral oficial</a>.`
+    : "Calendario provisional. La base oficial incluye los festivos nacionales de fecha fija.";
   $yearNotice.classList.toggle("warning", !source);
 }
 
@@ -549,6 +561,15 @@ function dismissDatePickerOutside(event) {
 
 document.addEventListener("click", dismissDatePickerOutside);
 document.addEventListener("focusin", dismissDatePickerOutside);
+
+$customRegional.addEventListener("change", () => {
+  const regions = new Set(state.regionalOverrides[state.planningYear] || []);
+  if ($customRegional.checked) regions.add(state.region);
+  else regions.delete(state.region);
+  state.regionalOverrides[state.planningYear] = [...regions];
+  saveChange();
+  renderAll();
+});
 
 $localHolidayButton.addEventListener("click", () => {
   const iso = $localHolidayDate.value;

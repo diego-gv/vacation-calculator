@@ -163,10 +163,15 @@ header h1 { margin: 0 0 0.25rem; }
   border-color: var(--color-red);
   color: #fff;
 }
-.day-badge.regional-holiday { border: 2px solid var(--color-blue); }
+.day-badge.regional-holiday {
+  background: var(--color-blue);
+  border-color: var(--color-blue);
+  color: #fff;
+}
 .day-badge.local {
-  border: 2px dashed var(--color-local);
-  color: var(--color-local);
+  background: var(--color-local);
+  border-color: var(--color-local);
+  color: #fff;
 }
 .weights-table .weight-cell {
   text-align: right;
@@ -278,6 +283,45 @@ header h1 { margin: 0 0 0.25rem; }
 }
 
 /* Formulario de festivos locales */
+.local-holidays-header { flex-wrap: wrap; }
+.local-holidays-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.local-holidays-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.local-holidays-switch {
+  position: relative;
+  flex: 0 0 2.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: #aaa;
+}
+.local-holidays-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0.125rem auto auto 0.125rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: #fff;
+}
+.local-holidays-option input:checked + .local-holidays-switch { background: var(--color-blue); }
+.local-holidays-option input:checked + .local-holidays-switch::before {
+  transform: translateX(1rem);
+}
+.local-holidays-option input:focus-visible + .local-holidays-switch {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
 #local-holidays-section {
   display: flex;
   flex-wrap: wrap;
@@ -399,8 +443,8 @@ button.secondary {
   box-sizing: border-box;
 }
 .legend-swatch.national-holiday { background: var(--color-red); }
-.legend-swatch.regional { background: #fff; border: 2px solid var(--color-blue); }
-.legend-swatch.local { background: #fff; border: 2px dashed var(--color-local); }
+.legend-swatch.regional { background: var(--color-blue); }
+.legend-swatch.local { background: var(--color-local); }
 .legend-swatch.selected { background: var(--color-orange); }
 
 #calendar {
@@ -499,20 +543,16 @@ button.secondary {
 }
 .calendar-year .year-note { color: var(--color-gray); }
 
-/* Festivos: anillo autonómico o círculo rojo nacional */
-.calendar-day.regional-holiday { color: var(--color-text); font-weight: 600; }
-.calendar-day.regional-holiday .day-number { border: 2px solid var(--color-blue); }
-
+/* Festivos regionales en azul, nacionales en rojo y locales en morado */
+.calendar-day.regional-holiday { color: var(--color-blue); }
+.calendar-day.regional-holiday .day-number { background: var(--color-blue); }
 .calendar-day.national-holiday { color: var(--color-red); }
-.calendar-day.national-holiday .day-number {
-  background: var(--color-red);
+.calendar-day.national-holiday .day-number { background: var(--color-red); }
+.calendar-day.local { color: var(--color-local); }
+.calendar-day.local .day-number { background: var(--color-local); }
+.calendar-day.regional-holiday .day-number, .calendar-day.national-holiday .day-number, .calendar-day.local .day-number {
   color: #fff;
   font-weight: 700;
-}
-
-/* Festivo local añadido por el usuario */
-.calendar-day.local .day-number {
-  border: 2px dashed var(--color-local);
 }
 
 /* Día escogido: círculo naranja lleno */

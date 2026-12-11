@@ -28,11 +28,9 @@ Calculadora personal de vacaciones por unidades con el calendario laboral de Esp
   que se observan solo en algunos territorios. Cada año sin resolución se muestra como
   provisional y solo incluye los festivos nacionales de fecha fija y los locales añadidos.
 - **Calendario interactivo**: haz clic en los días para escogerlos y ve el coste en directo.
-- **Festivos locales**. Añade los días de tu municipio o isla. Se guardan en la comunidad
-  seleccionada y se suman a sus festivos con un peso de 0. Por ejemplo, selecciona Región de
-  Murcia y añade los días de Abanilla o Cartagena que correspondan a tu municipio. En Canarias,
-  añade el festivo insular que te corresponda. Las sustituciones de Arán figuran en las notas
-  del BOE y requieren un calendario específico del territorio.
+- **Festivos locales**. **Usar mis festivos** está apagado por defecto y se guarda para el año
+  y territorio seleccionados. Al activarlo, las fechas que añadas sustituyen a las regionales
+  y cuentan como 0. Los festivos nacionales se aplican en ambos modos.
 - Contador de unidades usadas y restantes, con aviso si te pasas del saldo.
 - Todo se guarda en tu navegador (localStorage), por año. Nada sale de tu máquina.
 

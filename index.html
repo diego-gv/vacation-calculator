@@ -88,10 +88,15 @@
       </div>
     </section>
     <section class="card">
-      <div class="card-header">
+      <div class="card-header local-holidays-header">
         <h2 id="local-holidays-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg> Festivos locales</h2>
+        <label class="local-holidays-option">
+          <input type="checkbox" id="custom-regional" role="switch" aria-describedby="local-holidays-hint">
+          <span class="local-holidays-switch" aria-hidden="true"></span>
+          Usar mis festivos
+        </label>
       </div>
-      <p class="hint">Añade los festivos de tu municipio o isla. Se suman a los del calendario seleccionado.</p>
+      <p class="hint" id="local-holidays-hint">Los festivos locales los fija cada municipio y pueden variar dentro de una misma comunidad autónoma.</p>
       <div id="local-holidays-section">
         <div class="date-field">
           <button type="button" class="secondary date-trigger" id="local-holiday-date" aria-labelledby="local-holidays-heading local-holiday-date" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>

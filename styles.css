@@ -283,7 +283,18 @@ header h1 { margin: 0 0 0.25rem; }
 }
 
 /* Formulario de festivos locales */
-.local-holidays-header { flex-wrap: wrap; }
+.holiday-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+.holiday-heading h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.custom-holidays { margin-top: 1.25rem; }
 .local-holidays-option {
   position: relative;
   display: inline-flex;
@@ -322,31 +333,24 @@ header h1 { margin: 0 0 0.25rem; }
   outline: 2px solid var(--color-blue);
   outline-offset: 2px;
 }
-#local-holidays-section, .local-holiday-actions {
+.holiday-form, .holiday-form-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
-#local-holidays-section {
-  margin-top: 0.5rem;
-}
-.local-holiday-actions {
-  flex-wrap: nowrap;
-  min-width: 0;
-  max-width: 100%;
-}
-.local-holiday-actions select { min-width: 0; }
-.local-holiday-actions :disabled { opacity: 0.5; cursor: default; }
-#local-holiday-name { flex: 1; min-width: 12rem; }
+.holiday-form-actions { flex-wrap: nowrap; max-width: 100%; min-width: 0; }
+.holiday-form-actions select { min-width: 0; }
+.holiday-form :disabled { opacity: 0.5; cursor: default; }
+.holiday-form input { flex: 1; min-width: 12rem; }
 .local-holiday-list {
-  flex-basis: 100%;
   list-style: none;
-  margin: 0;
+  margin: 0.5rem 0 0;
   padding: 0;
   display: grid;
   gap: 0.35rem;
 }
+.local-holiday-list:empty { display: none; }
 .local-holiday-list li {
   display: grid;
   grid-template-columns: 1.15rem minmax(0, 1fr) auto minmax(0, 1fr);
@@ -355,10 +359,12 @@ header h1 { margin: 0 0 0.25rem; }
   font-size: 0.85rem;
   overflow-wrap: anywhere;
 }
+.municipal-holiday-list li { grid-template-columns: 1.15rem minmax(0, 1fr); }
 .local-holiday-list .regional-arrow { color: var(--color-gray); }
 .local-holiday-list .regional-match { color: var(--color-blue); }
 .local-holiday-coverage {
-  flex-basis: 100%;
+  display: block;
+  margin-top: 0.35rem;
   font-size: 0.85rem;
   color: #a04000;
 }

@@ -28,12 +28,12 @@ Calculadora personal de vacaciones por unidades con el calendario laboral de Esp
   que se observan solo en algunos territorios. Cada año sin resolución se muestra como
   provisional y solo incluye los festivos nacionales de fecha fija y los locales añadidos.
 - **Calendario interactivo**: haz clic en los días para escogerlos y ve el coste en directo.
-- **Festivos locales**. **Usar mis festivos** está apagado por defecto y se guarda para el año
-  y territorio seleccionados. Al activarlo, las fechas que añadas sustituyen a las regionales
-  y cuentan como 0. Los festivos nacionales se aplican en ambos modos. La lista empareja
-  las fechas locales y regionales una a una e indica cuáles quedan por cubrir o sobran.
-  Puedes reemplazar la lista del año seleccionado por los festivos regionales de otra
-  comunidad y añadir después las fechas municipales.
+- **Festivos locales**. Añade hasta dos fechas municipales por comunidad y año. Esas fechas
+  completan el calendario de referencia junto con los festivos regionales del BOE.
+- **Festivos personalizados**. Puedes importar otro calendario regional y añadir fechas
+  manualmente hasta un máximo de seis. La comparación empareja las fechas con el calendario
+  de referencia. **Usar mis festivos** aplica la lista personalizada. Los nacionales
+  cuentan en ambos modos.
 - Contador de unidades usadas y restantes, con aviso si te pasas del saldo.
 - Todo se guarda en tu navegador (localStorage), por año. Nada sale de tu máquina.
 

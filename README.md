@@ -1,61 +1,57 @@
-# 🏖️ Vacaciones
+# 🏖️ Calculadora de Vacaciones
 
-Calculadora personal de vacaciones por unidades con el calendario laboral de España.
+Planifica tus vacaciones con el calendario laboral de tu localidad y calcula cuántas unidades gastarás. Si el calendario con el que registras las vacaciones es distinto, puedes comparar sus festivos con los de tu localidad antes de solicitar los días.
 
-## Cómo funciona el sistema
+**Calendario laboral de España · Saldo por unidades · Datos guardados en el navegador**
 
-- El saldo base es fijo de **24 unidades vacacionales** al año.
-- Cada día laborable tiene un **coste en unidades**:
-  - Lunes a jueves: **1,0**
-  - Viernes laborables: **0,875**.
-  - **24 y 31 de diciembre laborables: 0,5**.
-  - Festivos y fines de semana: **0**.
-- La calculadora permite usar el saldo anterior hasta el **7 de enero** y avisa si se superan
-  dos días con cargo a ese saldo entre el 8 de enero y el 28 de febrero.
+## Empezar
 
-## Funcionalidades
+Abre [`index.html`](index.html) en tu navegador desde una copia local del repositorio. La aplicación funciona con HTML, CSS y JavaScript, sin instalación ni servidor.
 
-- **Selector de año**. Ofrece desde 2026 hasta el año actual. Puedes escoger días de enero y
-  febrero del siguiente año desde el calendario actual. Su calendario y su saldo completos
-  estarán disponibles a partir del 1 de enero.
-- **Saldo y arrastre**: el saldo inicial suma las 24 unidades base y el valor de **"Adicionales"**,
-  que puede ser positivo o negativo. El campo
-  **"Inicio del saldo"** (por defecto 1/3) marca desde qué día solo cuenta el saldo del año:
-  los días anteriores (enero/febrero, coloreados) se cargan al año anterior
-  (hasta el 7/1 sin límite · máx. 2 días hasta el 28/2).
-- **Comunidad o ciudad autónoma**. Aplica los festivos publicados para ese territorio y año.
-  La app muestra como nacionales los festivos comunes a todo el país y como regionales los
-  que se observan solo en algunos territorios. Cada año sin resolución se muestra como
-  provisional y solo incluye los festivos nacionales de fecha fija y los locales añadidos.
-- **Calendario interactivo**: haz clic en los días para escogerlos y ve el coste en directo.
-- **Festivos locales**. Añade hasta dos fechas municipales por comunidad y año. Esas fechas
-  completan el calendario de referencia junto con los festivos regionales del BOE.
-- **Festivos personalizados**. Puedes importar otro calendario regional y añadir fechas
-  manualmente hasta un máximo de seis. La comparación empareja las fechas con el calendario
-  de referencia. **Usar mis festivos** aplica la lista personalizada. Los nacionales
-  cuentan en ambos modos.
-- Contador de unidades usadas y restantes, desglose de días por peso y aviso si te pasas del saldo.
-- Todo se guarda en tu navegador (localStorage), por año. Nada sale de tu máquina.
+1. **Configura el calendario de referencia.** Elige el año y la comunidad o ciudad autónoma que se usa para registrar tus vacaciones. En **Festivos locales**, añade hasta dos festivos municipales para ese territorio y año.
+2. **Configura tu calendario personal si es distinto.** En **Festivos personalizados**, importa los festivos autonómicos de otra comunidad o añade las fechas a mano, hasta un máximo de seis. Puedes completar la importación con fechas municipales. Cada importación reemplaza la lista personalizada.
+3. **Compara y elige tus días.** La lista empareja los festivos por cercanía y señala cuáles faltan por cubrir o sobran. Activa **Usar mis festivos** para aplicar tu lista en lugar de los festivos autonómicos y municipales de referencia. Los festivos nacionales se mantienen. Marca los días que quieras y revisa el saldo, los avisos y el desglose por peso en **Resumen**.
 
-## Estructura
+> Tus ajustes y selecciones se guardan en el navegador mediante `localStorage`.
 
+## Cómo se calcula el saldo
+
+Cada año parte de **24 unidades**. Usa **Adicionales** para sumar o restar unidades al saldo inicial. El coste de cada fecha depende de su peso.
+
+| Tipo de día | Coste |
+| --- | ---: |
+| Lunes a jueves laborables | 1 unidad |
+| Viernes laborable | 0,875 unidades |
+| 24 y 31 de diciembre, si son laborables | 0,5 unidades |
+| Festivos y fines de semana | 0 unidades |
+
+### Días con cargo al año anterior
+
+**Inicio del saldo** puede fijarse entre el 1 de enero y el 1 de marzo, que es la fecha predeterminada. Los días escogidos antes de esa fecha se cargan al año anterior. La regla de arrastre permite usar ese saldo hasta el 7 de enero sin un máximo de días y avisa si eliges más de dos días con ese cargo entre el 8 de enero y el 28 de febrero, ambos incluidos.
+
+El selector ofrece los años desde 2026 hasta el actual. Cada calendario muestra también enero y febrero del año siguiente para que puedas planificar con antelación. El resumen y la lista **Días escogidos** reúnen los días que se descuentan del saldo del año seleccionado, aunque se disfruten en el siguiente.
+
+## Qué festivos incluye
+
+| Nivel | Cómo se incorpora |
+| --- | --- |
+| **Nacional** | Festivos comunes a todos los territorios en el calendario publicado. |
+| **Autonómico** | Festivos que se observan en algunos territorios, incluidos los nacionales sustituibles que solo se aplican en parte de España. |
+| **Municipal** | Fechas que añades según el calendario oficial de tu localidad. |
+
+El repositorio incluye los calendarios de 2026 y 2027 para las 17 comunidades y las dos ciudades autónomas. Si falta el calendario de un año, la aplicación lo marca como provisional y aplica las fechas nacionales fijas de referencia junto con los festivos que hayas añadido. [BOE 2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667) · [BOE 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254)
+
+## Mantener el proyecto
+
+| Archivo | Contenido |
+| --- | --- |
+| [`index.html`](index.html), [`styles.css`](styles.css) | Interfaz y estilos. |
+| [`app.js`](app.js) | Calendario, cálculo de unidades y almacenamiento local. |
+| [`data/public_holidays.json`](data/public_holidays.json) | Fechas oficiales y enlace a cada resolución del BOE. |
+| [`data/generate_calendars.py`](data/generate_calendars.py) | Generador de [`data/calendars.js`](data/calendars.js), el archivo de datos que carga la aplicación. |
+
+Para incorporar un año, añade su resolución y sus fechas en `data/public_holidays.json`. Cada festivo contiene la fecha en formato `MM-DD`, el nombre, la categoría y la lista de territorios donde se aplica. Usa `null` en la lista de territorios si se aplica a todos. Después, regenera los datos con Python 3 y recarga la página.
+
+```sh
+python3 data/generate_calendars.py
 ```
-index.html                 Página principal
-styles.css                 Estilos
-app.js                     Lógica de cálculo, calendario y persistencia
-data/calendars.js          Reglas de peso y festivos oficiales por año y territorio (generado)
-data/public_holidays.json  Fechas y fuentes anuales del BOE
-data/generate_calendars.py Script que genera el fichero anterior
-```
-
-### Regenerar / añadir un año
-
-1. Añade la resolución y las fechas oficiales a `data/public_holidays.json`. Cada entrada
-   indica fecha, nombre, categoría y territorios, con `null` para todo el país.
-2. Ejecuta `python3 data/generate_calendars.py` y recarga la página.
-
-Fuentes oficiales de los calendarios incluidos: [BOE 2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667) y [BOE 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254).
-
-## Uso local
-
-Abre `index.html` directamente en el navegador.

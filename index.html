@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vacaciones</title>
+  <title>Calculadora de Vacaciones</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -33,6 +33,16 @@
     <symbol id="icon-checklist" viewBox="0 0 24 24">
       <path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10m-10 7h10m-10 7h10"/>
     </symbol>
+    <symbol id="icon-guide" viewBox="0 0 24 24">
+      <path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>
+    </symbol>
+    <symbol id="icon-review" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5"/>
+      <path d="m16 16 4 4"/>
+    </symbol>
+    <symbol id="icon-arrow-up" viewBox="0 0 24 24">
+      <path d="m6 11 6-6 6 6M12 5v14"/>
+    </symbol>
     <symbol id="icon-weights" viewBox="0 0 24 24">
       <path d="M12 3v17m-4 0h8M5 6h14M5 6l-3 7h6L5 6Zm14 0-3 7h6l-3-7Z"/>
     </symbol>
@@ -45,9 +55,9 @@
     </symbol>
   </svg>
   <main>
-    <header>
-      <h1><span aria-hidden="true">🏖️</span> Mis Vacaciones</h1>
-      <p class="sub">Sistema por puntos · calendario España</p>
+    <header class="page-header">
+      <h1 id="page-title"><span aria-hidden="true">🏖️</span> Calculadora de Vacaciones</h1>
+      <p class="sub">Calculadora por sistema de puntos/pesos</p>
     </header>
 
     <section class="card controls">
@@ -180,8 +190,35 @@
       </div>
     </div>
 
-    <footer>
-      <p>Proyecto personal · los datos se guardan solo en tu navegador (localStorage).</p>
+    <section class="card calendar-guide" aria-labelledby="calendar-guide-heading">
+      <h2 id="calendar-guide-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-guide"></use></svg> Cómo usar este calendario</h2>
+      <p class="calendar-guide-intro">Planifica tus vacaciones con los festivos de la localidad donde quieres disfrutarlas y usa el calendario de referencia para registrar la solicitud.</p>
+      <ol class="calendar-guide-steps" role="list">
+        <li>
+          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Calendario de referencia</h3>
+          <p>Selecciona la comunidad que se usa para registrar tus vacaciones y añade los festivos municipales que correspondan en <strong>Festivos locales</strong>.</p>
+        </li>
+        <li>
+          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg> Tu calendario local</h3>
+          <p>En <strong>Festivos personalizados</strong>, importa o añade los festivos regionales y completa la lista con los municipales. Activa <strong>Usar mis festivos</strong> y marca tus días.</p>
+        </li>
+        <li>
+          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-review"></use></svg> Revisa y solicita</h3>
+          <p>Consulta la comparación para acordar los días con la persona responsable. Registra la solicitud según el calendario de referencia.</p>
+        </li>
+      </ol>
+    </section>
+
+    <footer class="page-footer">
+      <div>
+        <p class="page-footer-label">Proyecto personal</p>
+        <p>Tus selecciones y ajustes se guardan solo en este navegador.</p>
+      </div>
+      <div>
+        <p class="page-footer-label">Calendarios oficiales</p>
+        <p>Usamos el BOE para marcar los festivos nacionales y autonómicos.</p>
+      </div>
+      <a class="back-to-top" href="#page-title">Volver arriba <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></a>
     </footer>
   </main>
 

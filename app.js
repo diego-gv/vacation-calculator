@@ -6,6 +6,7 @@ const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
 const WEEKDAYS = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
 const WEEKDAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const FIRST_YEAR = 2026;
+const BASE_BALANCE = 24;
 const MAX_MUNICIPAL_HOLIDAYS = 2;
 const MAX_CUSTOM_HOLIDAYS = 6;
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -25,7 +26,6 @@ let state = {
   customHolidays: [],           // calendario personalizado, por fecha y territorio
   municipalHolidays: [],        // festivos añadidos por fecha y territorio
   customOverrides: {},          // regiones con calendario personalizado, por año
-  annualBalances: { "2026": 24, "2027": 24 },
   carryoverUnits: { "2026": 0, "2027": 0 },              // días arrastrados del año anterior (+/-)
   balanceStarts: { "2026": "2026-03-01", "2027": "2027-03-01" }, // desde aquí solo cuenta el saldo del año
   selections: { "2026": [], "2027": [] }, // fechas ISO por año
@@ -207,7 +207,7 @@ function renderControls() {
   $region.value = state.region;
   renderLocalSources();
 
-  $baseBalance.value = state.annualBalances[state.planningYear] ?? 24;
+  $baseBalance.value = BASE_BALANCE;
   $carryoverUnits.value = state.carryoverUnits[state.planningYear] ?? 0;
   setDateControl($balanceStartDate, state.balanceStarts[state.planningYear] || `${state.planningYear}-03-01`);
   const pendingDate = $localHolidayDate.value;
@@ -523,11 +523,11 @@ function renderBalanceSummary() {
     balanceUsed += weight;
     countsByWeight.set(weight, (countsByWeight.get(weight) ?? 0) + 1);
   }
-  const annualBalance = state.annualBalances[state.planningYear] ?? 24;
   const carryoverUnits = state.carryoverUnits[state.planningYear] ?? 0;
+  const initialBalance = BASE_BALANCE + carryoverUnits;
   // El cargo al año anterior consume como máximo el arrastre positivo.
-  const remainingCarryover = carryoverUnits - Math.min(previousBalanceUsed, Math.max(carryoverUnits, 0));
-  const balanceRemaining = annualBalance + remainingCarryover - balanceUsed;
+  const usedCarryover = Math.min(previousBalanceUsed, Math.max(carryoverUnits, 0));
+  const balanceRemaining = initialBalance - usedCarryover - balanceUsed;
   const remainingClass = balanceRemaining < 0 ? "negative" : "ok";
 
   // Validaciones del arrastre del año anterior
@@ -552,6 +552,7 @@ function renderBalanceSummary() {
   }
 
   $balanceSummary.innerHTML = `
+    <div><span>Saldo inicial</span><span>${fmtNum(initialBalance)} ud</span></div>
     <div><span>Días escogidos</span><span>${chargedDays.length}</span></div>
     <div><span>Unidades usadas</span><span>${fmtNum(balanceUsed)} ud</span></div>
     <div><span>Unidades restantes</span><span class="${remainingClass}">${fmtNum(balanceRemaining)} ud</span></div>
@@ -746,12 +747,6 @@ function bindHolidayForm(formId, dateControl, nameControl, list, stateKey, limit
 
 bindHolidayForm("municipal-holiday-form", $localHolidayDate, $localHolidayName, $localHolidayList, "municipalHolidays", MAX_MUNICIPAL_HOLIDAYS);
 bindHolidayForm("custom-holiday-form", $customDate, $customName, $customHolidayList, "customHolidays", MAX_CUSTOM_HOLIDAYS);
-
-$baseBalance.addEventListener("change", () => {
-  state.annualBalances[state.planningYear] = parseFloat($baseBalance.value) || 0;
-  saveChange();
-  renderBalanceSummary();
-});
 
 $carryoverUnits.addEventListener("change", () => {
   state.carryoverUnits[state.planningYear] = parseFloat($carryoverUnits.value) || 0;

@@ -4,7 +4,7 @@ Calculadora personal de vacaciones por unidades con el calendario laboral de Esp
 
 ## Cómo funciona el sistema
 
-- El saldo inicial es de **24 unidades vacacionales** al año y se puede ajustar.
+- El saldo base es fijo de **24 unidades vacacionales** al año.
 - Cada día laborable tiene un **coste en unidades**:
   - Lunes a jueves: **1,0**
   - Viernes laborables: **0,875**.
@@ -18,8 +18,8 @@ Calculadora personal de vacaciones por unidades con el calendario laboral de Esp
 - **Selector de año**. Ofrece desde 2026 hasta el año actual. Puedes escoger días de enero y
   febrero del siguiente año desde el calendario actual. Su calendario y su saldo completos
   estarán disponibles a partir del 1 de enero.
-- **Saldo y arrastre**: cada año parte de 24 (editable). El campo **"Adicionales"**
-  recoge los días que arrastras del año anterior (puede ser negativo si te pasaste). El campo
+- **Saldo y arrastre**: el saldo inicial suma las 24 unidades base y el valor de **"Adicionales"**,
+  que puede ser positivo o negativo. El campo
   **"Inicio del saldo"** (por defecto 1/3) marca desde qué día solo cuenta el saldo del año:
   los días anteriores (enero/febrero, coloreados) se cargan al año anterior
   (hasta el 7/1 sin límite · máx. 2 días hasta el 28/2).

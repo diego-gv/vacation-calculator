@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vacaciones</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="icon-definitions" width="0" height="0" aria-hidden="true">
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="2"/>
+      <path d="M8 3v4m8-4v4M3 10h18"/>
+    </symbol>
+    <symbol id="icon-wallet" viewBox="0 0 24 24">
+      <path d="M20 7V5H6a3 3 0 0 0 0 6h13a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V8m18 6h-5a1 1 0 0 0 0 2h5"/>
+    </symbol>
+    <symbol id="icon-add" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M8 12h8m-4-4v8"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24">
+      <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0z"/>
+      <circle cx="12" cy="10" r="2.5"/>
+    </symbol>
+    <symbol id="icon-summary" viewBox="0 0 24 24">
+      <path d="M4 4v16h16M9 16v-4m5 4V8m5 8v-6"/>
+    </symbol>
+    <symbol id="icon-checklist" viewBox="0 0 24 24">
+      <path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10m-10 7h10m-10 7h10"/>
+    </symbol>
+    <symbol id="icon-weights" viewBox="0 0 24 24">
+      <path d="M12 3v17m-4 0h8M5 6h14M5 6l-3 7h6L5 6Zm14 0-3 7h6l-3-7Z"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7"/>
+    </symbol>
+    <symbol id="icon-warning" viewBox="0 0 24 24">
+      <path d="M12 3 2 20h20L12 3Zm0 6v4"/>
+      <circle cx="12" cy="16" r="0.5"/>
+    </symbol>
+  </svg>
+  <main>
+    <header>
+      <h1><span aria-hidden="true">🏖️</span> Mis Vacaciones</h1>
+      <p class="sub">Sistema por puntos · calendario España</p>
+    </header>
+
+    <section class="card controls">
+      <label>
+        <span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+          Año
+        </span>
+        <select id="planning-year"></select>
+      </label>
+      <label>
+        <span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
+          Comunidad o ciudad autónoma
+        </span>
+        <select id="region"></select>
+      </label>
+      <label class="base-balance">
+        <span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-wallet"></use></svg>
+          Saldo
+        </span>
+        <input type="number" id="base-balance" min="0" max="30" step="0.5" value="24">
+      </label>
+      <label class="base-balance">
+        <span>
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg>
+          Adicionales
+        </span>
+        <input type="number" id="carryover-units" step="0.25" value="0">
+      </label>
+      <div class="date-field">
+        <span id="balance-date-label">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
+          Inicio del saldo
+        </span>
+        <button type="button" class="secondary date-trigger" id="balance-start" aria-labelledby="balance-date-label balance-start" aria-controls="date-picker" aria-expanded="false"></button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <h2 id="local-holidays-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg> Festivos locales</h2>
+      </div>
+      <p class="hint">Añade los festivos de tu municipio o isla. Se suman a los del calendario seleccionado.</p>
+      <div id="local-holidays-section">
+        <div class="date-field">
+          <button type="button" class="secondary date-trigger" id="local-holiday-date" aria-labelledby="local-holidays-heading local-holiday-date" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
+        </div>
+        <input type="text" id="local-holiday-name" placeholder="Nombre (ej. Bando de la Huerta)">
+        <button id="add-local-holiday-button"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg> Añadir</button>
+        <ul id="local-holiday-list" class="local-holiday-list"></ul>
+      </div>
+    </section>
+
+    <p id="year-notice" class="note"></p>
+
+    <div class="layout">
+      <section class="card">
+        <div class="card-header">
+          <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Calendario</h2>
+          <button id="weights-button" class="secondary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Ver pesos</button>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div id="calendar"></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card">
+          <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-summary"></use></svg> Resumen</h2>
+          <div class="balance-summary" id="balance-summary"></div>
+          <button id="clear-selection-button" class="secondary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"></use></svg> Limpiar selección</button>
+        </section>
+
+        <section class="card">
+          <h2 id="selected-days-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-checklist"></use></svg> Días escogidos</h2>
+          <table class="weights-table selected-days-list" aria-labelledby="selected-days-heading">
+            <tbody id="selected-days-list"></tbody>
+          </table>
+        </section>
+      </aside>
+    </div>
+
+    <div id="date-picker" class="date-picker" role="group" aria-labelledby="date-picker-title" hidden>
+      <strong id="date-picker-title" class="date-picker-header"></strong>
+      <div id="date-picker-days" class="date-picker-months"></div>
+    </div>
+
+    <div id="weights-dialog" class="modal is-hidden">
+      <div class="modal-panel">
+        <header class="modal-header">
+          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> <span id="weights-title">Pesos</span></h3>
+          <button id="close-weights-button" class="remove-button" title="Cerrar">✕</button>
+        </header>
+        <div class="modal-note">
+          <div class="weights-row">
+            <div><span class="chip chip-0875">0,875</span> viernes laborables</div>
+            <div><span class="chip chip-05">0,5</span> 24 y 31 de diciembre laborables</div>
+          </div>
+          <div class="excluded-days-row">Los fines de semana no aparecen en la tabla: valen 0.</div>
+        </div>
+        <div class="modal-body" id="weights-content"></div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Proyecto personal · los datos se guardan solo en tu navegador (localStorage).</p>
+    </footer>
+  </main>
+
+  <script src="data/calendars.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

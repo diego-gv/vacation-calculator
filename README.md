@@ -34,7 +34,7 @@ Calculadora personal de vacaciones por unidades con el calendario laboral de Esp
   manualmente hasta un máximo de seis. La comparación empareja las fechas con el calendario
   de referencia. **Usar mis festivos** aplica la lista personalizada. Los nacionales
   cuentan en ambos modos.
-- Contador de unidades usadas y restantes, con aviso si te pasas del saldo.
+- Contador de unidades usadas y restantes, desglose de días por peso y aviso si te pasas del saldo.
 - Todo se guarda en tu navegador (localStorage), por año. Nada sale de tu máquina.
 
 ## Estructura

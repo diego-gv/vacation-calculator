@@ -149,6 +149,8 @@ const $yearNotice = document.getElementById("year-notice");
 const $calendar = document.getElementById("calendar");
 const $legend = document.getElementById("legend");
 const $balanceSummary = document.getElementById("balance-summary");
+const $weightBreakdown = document.getElementById("weight-breakdown");
+const $weightBreakdownRows = document.getElementById("weight-breakdown-rows");
 const $selectedDaysList = document.getElementById("selected-days-list");
 const $weightsButton = document.getElementById("weights-button");
 const $weightsDialog = document.getElementById("weights-dialog");
@@ -514,7 +516,13 @@ function renderBalanceSummary() {
   const previousBalanceUsed = selectedDates(state.planningYear).filter((iso) => iso < startDate)
     .reduce((acc, iso) => acc + dateWeight(iso), 0);
   const chargedDays = daysChargedTo(state.planningYear);
-  const balanceUsed = chargedDays.reduce((total, iso) => total + dateWeight(iso), 0);
+  const countsByWeight = new Map();
+  let balanceUsed = 0;
+  for (const iso of chargedDays) {
+    const weight = dateWeight(iso);
+    balanceUsed += weight;
+    countsByWeight.set(weight, (countsByWeight.get(weight) ?? 0) + 1);
+  }
   const annualBalance = state.annualBalances[state.planningYear] ?? 24;
   const carryoverUnits = state.carryoverUnits[state.planningYear] ?? 0;
   // El cargo al año anterior consume como máximo el arrastre positivo.
@@ -550,6 +558,9 @@ function renderBalanceSummary() {
     ${balanceRemaining < 0 ? `<div><span></span><span class="negative">${uiIcon("warning")} Te has pasado de saldo</span></div>` : ""}
     ${notices.join("")}
   `;
+  $weightBreakdown.hidden = countsByWeight.size === 0;
+  $weightBreakdownRows.innerHTML = [...countsByWeight].sort(([a], [b]) => b - a)
+    .map(([weight, count]) => `<div><dt>${fmtNum(weight)} ud/día</dt><dd>${count} ${count === 1 ? "día" : "días"}</dd></div>`).join("");
 }
 
 function weightRowClass(weight, holiday) {

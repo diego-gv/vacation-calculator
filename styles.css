@@ -602,7 +602,10 @@ button.secondary {
 .balance-summary .ok { color: var(--color-green); font-weight: 700; }
 .balance-summary .negative { color: var(--color-red); font-weight: 700; }
 .balance-summary .balance-info { color: var(--color-blue); }
-#clear-selection-button { margin-top: 0.5rem; }
+.weight-breakdown { margin-top: 0.8rem; }
+.weight-breakdown h3 { margin: 0 0 0.15rem; font-size: 0.9rem; }
+.weight-breakdown dl, .weight-breakdown dd { margin: 0; }
+#clear-selection-button { padding: 0.3rem 0.55rem; font-size: 0.8rem; white-space: nowrap; }
 
 /* ---- Lista de días ---- */
 .selected-days-list td.date-cell { width: auto; }

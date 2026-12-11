@@ -140,11 +140,17 @@
         <section class="card">
           <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-summary"></use></svg> Resumen</h2>
           <div class="balance-summary" id="balance-summary"></div>
-          <button id="clear-selection-button" class="secondary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"></use></svg> Limpiar selección</button>
+          <section id="weight-breakdown" class="weight-breakdown" aria-labelledby="weight-breakdown-heading" hidden>
+            <h3 id="weight-breakdown-heading">Días por peso</h3>
+            <dl class="balance-summary" id="weight-breakdown-rows"></dl>
+          </section>
         </section>
 
         <section class="card">
-          <h2 id="selected-days-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-checklist"></use></svg> Días escogidos</h2>
+          <div class="card-header">
+            <h2 id="selected-days-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-checklist"></use></svg> Días escogidos</h2>
+            <button id="clear-selection-button" class="secondary" type="button" aria-label="Limpiar selección"><svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"></use></svg> Limpiar</button>
+          </div>
           <table class="weights-table selected-days-list" aria-labelledby="selected-days-heading">
             <tbody id="selected-days-list"></tbody>
           </table>

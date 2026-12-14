@@ -1,6 +1,6 @@
 # 🏖️ Calculadora de Vacaciones
 
-Planifica tus vacaciones con el calendario laboral de tu localidad y calcula cuántas unidades gastarás. Si el calendario con el que registras las vacaciones es distinto, puedes comparar sus festivos con los de tu localidad antes de solicitar los días.
+Compara tus festivos con los del calendario de referencia y calcula tu saldo. Usa la comparación para acordar cambios fuera del sistema habitual de vacaciones.
 
 **Calendario laboral de España · Saldo por unidades · Datos guardados en el navegador**
 
@@ -8,11 +8,11 @@ Planifica tus vacaciones con el calendario laboral de tu localidad y calcula cu�
 
 Abre [`index.html`](index.html) en tu navegador desde una copia local del repositorio. La aplicación funciona con HTML, CSS y JavaScript, sin instalación ni servidor.
 
-1. **Configura el calendario de referencia.** Elige el año y la comunidad o ciudad autónoma que se usa para registrar tus vacaciones. En **Festivos locales**, añade hasta dos festivos municipales para ese territorio y año.
+1. **Configura el calendario de referencia.** Elige el año y la comunidad o ciudad autónoma del calendario de tu empresa. En **Festivos locales**, añade hasta dos festivos municipales.
 2. **Configura tu calendario personal si es distinto.** En **Festivos personalizados**, importa los festivos autonómicos de otra comunidad o añade las fechas a mano, hasta un máximo de seis. Puedes completar la importación con fechas municipales. Cada importación reemplaza la lista personalizada.
-3. **Compara y elige tus días.** La lista empareja los festivos por cercanía y señala cuáles faltan por cubrir o sobran. Activa **Usar mis festivos** para aplicar tu lista en lugar de los festivos autonómicos y municipales de referencia. Los festivos nacionales se mantienen. Marca los días que quieras y revisa el saldo, los avisos y el desglose por peso en **Resumen**.
+3. **Compara y elige tus días.** La lista empareja los festivos por cercanía y señala cuáles faltan por cubrir o sobran. Activa **Usar mis festivos** para aplicar tu lista en lugar de los festivos autonómicos y municipales de referencia. Los festivos nacionales se mantienen. Marca los días que quieras y revisa el saldo y el desglose por peso en **Resumen**.
 
-Con **Usar mis festivos** activo, **Avisos para la empresa** compara las fechas del año seleccionado. Muestra qué festivos solo aparecen en uno de los dos calendarios y señala los fines de semana y las fechas ya escogidas como vacaciones.
+Con **Usar mis festivos** activo, **Avisos para la empresa** reúne las fechas en las que cambia si vas a trabajar. **A tener en cuenta** muestra las diferencias de fin de semana y las vacaciones escogidas en festivos de referencia.
 
 > Tus ajustes y selecciones se guardan en el navegador mediante `localStorage`.
 

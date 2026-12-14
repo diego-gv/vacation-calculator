@@ -648,14 +648,14 @@ button.secondary {
 }
 .holiday-notices h3 { margin: 0; font-size: 1rem; }
 .holiday-notices p { margin: 0.5rem 0 0; }
-.holiday-notice-groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+.holiday-notice-summary {
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
   margin-top: 0.75rem;
 }
-.holiday-notice-groups h4 { margin: 0; font-size: inherit; }
-.holiday-notice-groups p { margin: 0.25rem 0 0.4rem; }
+.holiday-notices h4 { margin: 0; font-size: inherit; }
+.holiday-notices h4 + p { margin: 0.25rem 0 0.4rem; }
 .holiday-notices ul { margin: 0; padding-inline-start: 1.2rem; }
 .holiday-notices li + li { margin-top: 0.2rem; }
 .holiday-notices time { white-space: nowrap; }

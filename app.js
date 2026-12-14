@@ -178,6 +178,8 @@ const $weightBreakdownRows = document.getElementById("weight-breakdown-rows");
 const $selectedDaysList = document.getElementById("selected-days-list");
 const $holidayNotices = document.getElementById("holiday-notices");
 const $holidayNoticeDetails = document.getElementById("holiday-notice-details");
+const $holidayConsiderations = document.getElementById("holiday-considerations");
+const $holidayConsiderationDetails = document.getElementById("holiday-consideration-details");
 const $weightsButton = document.getElementById("weights-button");
 const $weightsDialog = document.getElementById("weights-dialog");
 const $weightsTitle = document.getElementById("weights-title");
@@ -591,17 +593,21 @@ function renderSelectedDays(chargedDays) {
   }).join("");
 }
 
-function holidayNoticeList(title, instructions, dates) {
-  if (dates.length === 0) return "";
-  const rows = dates.map(({ iso, name, note }) =>
+function holidayNoticeRows(dates) {
+  return dates.map(({ iso, name, note }) =>
     `<li><time datetime="${iso}">${formatDate(iso)}</time> · ${escapeHtml(name)}${note ? ` <span>(${note})</span>` : ""}</li>`,
   ).join("");
-  return `<div><h4>${title}</h4><p>${instructions}</p><ul>${rows}</ul></div>`;
+}
+
+function holidayNoticeList(title, instructions, dates) {
+  if (dates.length === 0) return "";
+  return `<div><h4>${title} (${dates.length})</h4><p>${instructions}</p><ul>${holidayNoticeRows(dates)}</ul></div>`;
 }
 
 function renderHolidayNotices() {
   const year = state.planningYear;
   $holidayNotices.hidden = !usesCustomHolidays(year);
+  $holidayConsiderations.hidden = true;
   if ($holidayNotices.hidden) return;
 
   const official = CALENDARS[year]?.regions[state.region];
@@ -613,47 +619,59 @@ function renderHolidayNotices() {
   const selected = new Set(selectedDates(year));
   const personalOnly = [];
   const referenceOnly = [];
-  let personalDaysOff = 0;
-  let daysToWork = 0;
+  const vacationOnReferenceHoliday = [];
+  const weekendDifferences = [];
   for (const iso of [...dates].sort()) {
     const reference = holidayForDate(iso, false);
     const personal = holidayForDate(iso);
     if (Boolean(reference) === Boolean(personal)) continue;
 
-    const weekend = isWeekend(parseISO(iso).getDay());
-    if (personal) {
-      personalOnly.push({ iso, name: personal.name, note: weekend ? "Fin de semana" : "" });
-      if (!weekend) personalDaysOff++;
+    if (isWeekend(parseISO(iso).getDay())) {
+      weekendDifferences.push({
+        iso,
+        name: (personal ?? reference).name,
+        note: personal ? "Tu calendario" : "Calendario de referencia",
+      });
+    } else if (personal) {
+      personalOnly.push({ iso, name: personal.name });
+    } else if (selected.has(iso)) {
+      vacationOnReferenceHoliday.push({ iso, name: reference.name });
     } else {
-      const onVacation = selected.has(iso);
-      const note = weekend ? "Fin de semana" : onVacation ? "Vacaciones escogidas" : "Trabajarás";
-      referenceOnly.push({ iso, name: reference.name, note });
-      if (!weekend && !onVacation) daysToWork++;
+      referenceOnly.push({ iso, name: reference.name });
     }
   }
 
-  const provisional = official ? "" : "<p>El calendario de empresa es provisional. Revisa las fechas antes de avisar.</p>";
+  $holidayConsiderations.hidden = vacationOnReferenceHoliday.length === 0 && weekendDifferences.length === 0;
+  const vacationList = holidayNoticeList(
+    "Vacaciones en festivos de referencia",
+    "Has escogido vacaciones en estas fechas. Se descuentan del saldo según tu calendario personalizado.",
+    vacationOnReferenceHoliday,
+  );
+  const weekendList = holidayNoticeList(
+    "Festivos en fin de semana",
+    "Son días no laborables en ambos calendarios.",
+    weekendDifferences,
+  );
+  $holidayConsiderationDetails.innerHTML = vacationList + weekendList;
+
+  const provisional = official ? "" : "<p>El calendario de referencia es provisional. Revisa las fechas antes de avisar.</p>";
   if (personalOnly.length === 0 && referenceOnly.length === 0) {
-    $holidayNoticeDetails.innerHTML = provisional + `<p>No hay diferencias de festivos para avisar en ${year}.</p>`;
+    $holidayNoticeDetails.innerHTML = provisional + `<p>No hay fechas que comunicar en ${year}.</p>`;
     return;
   }
 
-  const summary = personalDaysOff || daysToWork
-    ? `En ${year}, comunica a quien gestione el calendario de empresa ${personalDaysOff} ${personalDaysOff === 1 ? "festivo tuyo" : "festivos tuyos"} en días que la empresa marca como laborables y ${daysToWork} ${daysToWork === 1 ? "día que trabajarás" : "días que trabajarás"} en festivos de empresa.`
-    : `Las diferencias de ${year} caen en fin de semana o coinciden con vacaciones escogidas.`;
   const personalList = holidayNoticeList(
-    "Días que tendrás festivo",
-    "En el calendario de empresa figuran como laborables. Comunica las fechas de lunes a viernes en las que tendrás festivo.",
+    "Tendrás festivo",
+    "Son días laborables en el calendario de referencia.",
     personalOnly,
   );
   const referenceList = holidayNoticeList(
-    "Días festivos para la empresa",
-    "Comunica las fechas marcadas como «Trabajarás». Si alguna figura como «Vacaciones escogidas», confirma con la empresa cómo registrarla.",
+    "Trabajarás",
+    "Son festivos en el calendario de referencia.",
     referenceOnly,
   );
-  $holidayNoticeDetails.innerHTML = `${provisional}<p>${summary}</p>
-    <div class="holiday-notice-groups">${personalList}${referenceList}</div>
-    <p>El recuento incluye solo días de lunes a viernes.</p>`;
+  $holidayNoticeDetails.innerHTML = `${provisional}<p>Fechas de ${year} para comunicar por el canal que corresponda.</p>
+    <div class="holiday-notice-summary">${personalList}${referenceList}</div>`;
 }
 
 function renderSelection() {

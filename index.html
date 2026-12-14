@@ -139,7 +139,7 @@
             Usar mis festivos
           </label>
         </div>
-        <p>Importa festivos regionales de otra comunidad o añade fechas manualmente, hasta seis en total. Las fechas importadas se pueden reemplazar con otra importación. La lista compara tus fechas con los festivos de la comunidad seleccionada y de tu localidad.</p>
+        <p>Importa festivos autonómicos o añade fechas a mano, hasta seis en total. Cada importación reemplaza la lista completa.</p>
         <form class="holiday-form" id="custom-holiday-form">
           <div class="date-field">
             <button type="button" class="secondary date-trigger" id="custom-holiday-date" aria-labelledby="custom-holidays-heading custom-holiday-date" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
@@ -182,6 +182,10 @@
         <section class="holiday-notices" id="holiday-notices" aria-labelledby="holiday-notices-heading" hidden>
           <h3 id="holiday-notices-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-review"></use></svg> Avisos para la empresa</h3>
           <div id="holiday-notice-details"></div>
+        </section>
+        <section class="holiday-notices" id="holiday-considerations" aria-labelledby="holiday-considerations-heading" hidden>
+          <h3 id="holiday-considerations-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-warning"></use></svg> A tener en cuenta</h3>
+          <div class="holiday-notice-summary" id="holiday-consideration-details"></div>
         </section>
       </section>
 
@@ -231,19 +235,19 @@
 
     <section class="card calendar-guide" aria-labelledby="calendar-guide-heading">
       <h2 id="calendar-guide-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-guide"></use></svg> Cómo usar este calendario</h2>
-      <p class="calendar-guide-intro">Planifica tus vacaciones con los festivos de la localidad donde quieres disfrutarlas y usa el calendario de referencia para registrar la solicitud.</p>
+      <p class="calendar-guide-intro">Compara ambos calendarios y prepara los cambios que quieras acordar fuera del sistema habitual de vacaciones.</p>
       <ol class="calendar-guide-steps" role="list">
         <li>
           <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Calendario de referencia</h3>
-          <p>Selecciona la comunidad que se usa para registrar tus vacaciones y añade los festivos municipales que correspondan en <strong>Festivos locales</strong>.</p>
+          <p>Elige la comunidad del calendario de tu empresa y añade sus festivos municipales en <strong>Festivos locales</strong>.</p>
         </li>
         <li>
           <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg> Tu calendario local</h3>
           <p>En <strong>Festivos personalizados</strong>, importa o añade los festivos regionales y completa la lista con los municipales. Activa <strong>Usar mis festivos</strong> y marca tus días.</p>
         </li>
         <li>
-          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-review"></use></svg> Revisa y solicita</h3>
-          <p>Consulta la comparación para acordar los días con la persona responsable. Registra la solicitud según el calendario de referencia.</p>
+          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-review"></use></svg> Revisa y comunica</h3>
+          <p>Comparte las fechas de <strong>Avisos para la empresa</strong> por el canal que acordéis.</p>
         </li>
       </ol>
     </section>

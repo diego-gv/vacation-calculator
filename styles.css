@@ -1,5 +1,7 @@
 :root {
   --color-orange: #a64e00;
+  --selection-background: #f7d4b8;
+  --selection-text: #643514;
   --color-text: #333;
   --color-gray: #777;
   --color-red: #c0392b;
@@ -483,7 +485,7 @@ button.secondary {
 .legend-swatch.national-holiday { background: var(--color-red); }
 .legend-swatch.regional { background: var(--color-blue); }
 .legend-swatch.local { background: var(--color-local); }
-.legend-swatch.selected { background: var(--color-orange); }
+.legend-swatch.selected { background: var(--selection-background); }
 
 #calendar {
   --month-min-width: 160px;
@@ -565,10 +567,10 @@ button.secondary {
 /* Días de otros meses */
 .calendar-day.outside-month { color: #ccc; }
 
-.calendar-day.weekend { color: #b5b5b5; }
+.calendar-day.weekend { color: #707070; }
 
 .calendar-day:enabled .day-number { border: 1px solid transparent; }
-.calendar-day:enabled:hover .day-number { border-color: var(--color-orange); }
+.calendar-day:enabled:not(.selected):hover .day-number { border-color: var(--color-orange); }
 
 /* Días del año siguiente con cargo al saldo actual: sombreado de toda la celda */
 .calendar-day.unlimited:not(.selected) { background: #e7f5ee; }  /* 1-7 de enero: sin límite */
@@ -606,11 +608,9 @@ button.secondary {
   font-weight: 700;
 }
 
-/* Día escogido: círculo naranja lleno */
 .calendar-day.selected .day-number {
-  background: var(--color-orange);
-  border-color: var(--color-orange);
-  color: #fff;
+  background: var(--selection-background);
+  color: var(--selection-text);
   font-weight: 700;
 }
 .calendar-day.today .day-number { outline: 2px solid var(--color-green); outline-offset: 1px; }

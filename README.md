@@ -24,10 +24,10 @@ Cada año parte de **24 unidades**. Usa **Arrastre** para ajustar el saldo inici
 
 | Tipo de día | Coste |
 | --- | ---: |
-| Lunes a jueves laborables | 1 unidad |
-| Viernes laborable | 0,875 unidades |
+| Viernes laborables y todos los laborables de julio y agosto | 0,875 unidades |
 | 24 y 31 de diciembre, si son laborables | 0,5 unidades |
 | Festivos y fines de semana | 0 unidades |
+| Resto de días laborables | 1 unidad |
 
 ### Días con cargo al año anterior
 

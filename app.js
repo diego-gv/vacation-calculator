@@ -145,7 +145,9 @@ function dateWeight(iso) {
 }
 
 function workingDayWeight(iso, weekday) {
-  return SPECIAL_WEIGHTS[iso.slice(5)] ?? (weekday === 5 ? FRIDAY_WEIGHT : 1);
+  const month = iso.slice(5, 7);
+  const hasReducedWeight = weekday === 5 || month === "07" || month === "08";
+  return SPECIAL_WEIGHTS[iso.slice(5)] ?? (hasReducedWeight ? FRIDAY_WEIGHT : 1);
 }
 
 // ---- Persistencia ----

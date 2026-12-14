@@ -196,7 +196,7 @@ main {
 .weights-table .holiday-row .description-cell { color: var(--color-red); }
 
 /* Días que cuestan menos de 1: tonalidades según el peso */
-.weights-table tr.reduced-weight { background: #fffbe6; }      /* 0,875 (viernes) */
+.weights-table tr.reduced-weight { background: #fffbe6; }      /* 0,875 */
 .weights-table tr.half-weight { background: #ffedd0; }  /* 0,5 (24 y 31 dic) */
 .weights-table tr.reduced-weight .weight-cell { color: #8a6d00; }
 .weights-table tr.half-weight .weight-cell { color: #a04000; }

@@ -19,7 +19,7 @@ const HOLIDAY_TYPES = {
   local: { className: "local", label: "Festivo local" },
 };
 
-const STORAGE_KEY = "vacation-calculator";
+const CHANGE_PREFIX = "vacation-calculator:record:";
 
 // ---- Estado ----
 function createState() {
@@ -184,47 +184,128 @@ function recoverHolidays(values, isCustom) {
   return [...validRecords.values()];
 }
 
-function recoverByYear(values, validateValue) {
-  const validRecords = {};
-  if (!isRecord(values)) return validRecords;
-  for (const [planningYear, recordValue] of Object.entries(values)) {
-    if (!isStoredYear(planningYear)) continue;
-    const recovered = validateValue(recordValue, planningYear);
-    if (recovered !== undefined) validRecords[planningYear] = recovered;
+function applyChange(stateData, change) {
+  const { kind, planningYear, region, iso, recordValue } = change;
+  switch (kind) {
+    case "planningYear":
+      if (!isStoredYear(planningYear)) return false;
+      stateData.planningYear = planningYear;
+      break;
+    case "region":
+      if (!REGIONS.includes(region)) return false;
+      stateData.region = region;
+      break;
+    case "balanceStarts":
+      if (!isStoredYear(planningYear) || !isStoredDate(iso) || !iso.startsWith(`${planningYear}-`) || iso > `${planningYear}-03-01`) return false;
+      stateData.balanceStarts[planningYear] = iso;
+      break;
+    case "carryoverUnits":
+      if (!isStoredYear(planningYear) || !Number.isFinite(recordValue)) return false;
+      stateData.carryoverUnits[planningYear] = recordValue;
+      break;
+    case "customOverrides": {
+      if (!isStoredYear(planningYear) || !REGIONS.includes(region) || typeof recordValue !== "boolean") return false;
+      const regions = new Set(stateData.customOverrides[planningYear] || []);
+      if (recordValue) regions.add(region);
+      else regions.delete(region);
+      if (regions.size > 0) stateData.customOverrides[planningYear] = [...regions].sort();
+      else delete stateData.customOverrides[planningYear];
+      break;
+    }
+    case "days": {
+      const validDates = filterUnique(change.dateList, isStoredDate);
+      if (!validDates.length || typeof recordValue !== "boolean") return false;
+      for (const selectedDate of validDates) {
+        const dateYear = selectedDate.slice(0, 4);
+        const dateList = new Set(stateData.selections[dateYear] || []);
+        if (recordValue) dateList.add(selectedDate);
+        else dateList.delete(selectedDate);
+        if (dateList.size > 0) stateData.selections[dateYear] = [...dateList].sort();
+        else delete stateData.selections[dateYear];
+      }
+      break;
+    }
+    case "holiday": {
+      const { holidayList, holidayName } = change;
+      if ((holidayList !== "municipalHolidays" && holidayList !== "customHolidays") ||
+          !REGIONS.includes(region) || !isStoredDate(iso) || typeof recordValue !== "boolean") return false;
+      const holidayEntries = stateData[holidayList];
+      if (recordValue) {
+        const holidayLimit = holidayList === "municipalHolidays" ? MAX_MUNICIPAL_HOLIDAYS : MAX_CUSTOM_HOLIDAYS;
+        const holidaysInScope = holidayEntries.filter((holidayEntry) =>
+          holidayEntry.region === region && holidayEntry.iso.startsWith(iso.slice(0, 5)),
+        );
+        if (typeof holidayName !== "string" || !holidayName.trim()) return false;
+        const existingIndex = holidayEntries.findIndex((holidayEntry) => holidayEntry.region === region && holidayEntry.iso === iso);
+        const holidayEntry = holidayList === "customHolidays" && change.fixed === true
+          ? { iso, holidayName, region, fixed: true }
+          : { iso, holidayName, region };
+        if (existingIndex >= 0 || holidaysInScope.length >= holidayLimit) return false;
+        else holidayEntries.push(holidayEntry);
+      } else {
+        stateData[holidayList] = holidayEntries.filter((holidayEntry) => holidayEntry.iso !== iso || holidayEntry.region !== region);
+      }
+      break;
+    }
+    case "import": {
+      if (!isStoredYear(planningYear) || !REGIONS.includes(region) || !Array.isArray(recordValue)) return false;
+      const holidayEntries = recoverHolidays(recordValue, true).filter((holidayEntry) =>
+        holidayEntry.region === region && holidayEntry.iso.startsWith(`${planningYear}-`),
+      );
+      if (holidayEntries.length !== recordValue.length || holidayEntries.length > MAX_CUSTOM_HOLIDAYS) return false;
+      stateData.customHolidays = stateData.customHolidays
+        .filter((holidayEntry) => holidayEntry.region !== region || !holidayEntry.iso.startsWith(`${planningYear}-`))
+        .concat(holidayEntries);
+      break;
+    }
+    default:
+      return false;
   }
-  return validRecords;
+  return true;
 }
 
-function recoverState(raw) {
-  const stateData = createState();
-  let stored;
-  try {
-    stored = JSON.parse(raw);
-  } catch {
-    stored = null;
+function changeKey({ kind, planningYear, region, holidayList, iso }) {
+  switch (kind) {
+    case "planningYear": return ["planningYear"];
+    case "region": return ["region"];
+    case "balanceStarts":
+    case "carryoverUnits": return [kind, planningYear];
+    case "customOverrides": return [kind, planningYear, region];
+    case "day": return [kind, iso];
+    case "holiday": return [kind, holidayList, region, iso];
+    default: return null;
   }
-  if (!isRecord(stored)) return stateData;
-  const { planningYear, region } = stored;
-  if (isStoredYear(planningYear)) stateData.planningYear = planningYear;
-  if (REGIONS.includes(region)) stateData.region = region;
-  stateData.customHolidays = recoverHolidays(stored.customHolidays, true);
-  stateData.municipalHolidays = recoverHolidays(stored.municipalHolidays, false);
-  stateData.customOverrides = recoverByYear(stored.customOverrides, (values) =>
-    Array.isArray(values) ? filterUnique(values, (value) => REGIONS.includes(value)) : undefined,
-  );
-  stateData.carryoverUnits = recoverByYear(stored.carryoverUnits, (value) => Number.isFinite(value) ? value : undefined);
-  stateData.balanceStarts = recoverByYear(stored.balanceStarts, (iso, planningYear) =>
-    isStoredDate(iso) && iso.startsWith(`${planningYear}-`) && iso <= `${planningYear}-03-01` ? iso : undefined,
-  );
-  stateData.selections = recoverByYear(stored.selections, (values, planningYear) =>
-    Array.isArray(values) ? filterUnique(values, (iso) => isStoredDate(iso) && iso.startsWith(`${planningYear}-`)) : undefined,
-  );
-  return stateData;
 }
 
 function readState() {
   try {
-    return recoverState(localStorage.getItem(STORAGE_KEY));
+    const storage = localStorage;
+    const stateData = createState();
+    let discarded = false;
+    const rejectedRecords = [];
+    for (const recordKey of Object.keys(storage).filter((key) => key.startsWith(CHANGE_PREFIX)).sort()) {
+      const raw = storage.getItem(recordKey);
+      let change;
+      try {
+        change = JSON.parse(raw);
+      } catch {
+        discarded = true;
+        continue;
+      }
+      if (raw === null) continue;
+      const recordIdentity = isRecord(change) ? changeKey(change) : null;
+      if (!recordIdentity || recordKey !== CHANGE_PREFIX + JSON.stringify(recordIdentity) || change.recordValue === false) {
+        discarded = true;
+        continue;
+      }
+      // Si coinciden más altas que plazas, se admiten por el orden de sus claves.
+      const operation = change.kind === "day" ? { ...change, kind: "days", dateList: [change.iso] } : change;
+      if (!applyChange(stateData, operation)) {
+        discarded = true;
+        if (change.kind === "holiday") rejectedRecords.push({ recordKey, change, raw });
+      }
+    }
+    return { stateData, discarded, rejectedRecords };
   } catch {
     showStorageWarning();
     return null;
@@ -233,23 +314,99 @@ function readState() {
 
 function loadState() {
   const stored = readState();
-  if (stored) Object.assign(state, stored);
-  const savedYear = typeof state.planningYear === "string" ? Number(state.planningYear) : NaN;
+  if (stored) {
+    Object.assign(state, stored.stateData);
+    if (stored.discarded) {
+      document.getElementById("storage-recovery-warning").textContent =
+        "Se han recuperado los datos válidos. Algunos registros guardados se han descartado.";
+    }
+  }
+  const savedYear = Number(state.planningYear);
   const currentYear = Math.max(FIRST_YEAR, new Date().getFullYear());
   state.planningYear = String(isAvailableYear(savedYear) ? savedYear : currentYear);
 }
 
-function writeState(stateData) {
-  if (!storageAvailable) return;
+function changesToPersist(change, previousState) {
+  if (change.kind === "days") {
+    return filterUnique(change.dateList, isStoredDate).map((iso) =>
+      ({ kind: "day", iso, recordValue: change.recordValue }),
+    );
+  }
+  if (change.kind === "import") {
+    const { planningYear, region, recordValue } = change;
+    const newRecords = new Map(recordValue.map((holidayEntry) => [holidayEntry.iso, holidayEntry]));
+    const outgoingHolidays = previousState.customHolidays.filter((holidayEntry) =>
+      holidayEntry.region === region && holidayEntry.iso.startsWith(`${planningYear}-`) && !newRecords.has(holidayEntry.iso),
+    );
+    return [
+      ...outgoingHolidays.map(({ iso }) => ({ kind: "holiday", holidayList: "customHolidays", region, iso, recordValue: false })),
+      ...recordValue.map((holidayEntry) => ({ ...holidayEntry, kind: "holiday", holidayList: "customHolidays", recordValue: true })),
+    ];
+  }
+  return [change];
+}
+
+function writeRecord(storage, recordKey, recordValue) {
+  if (recordValue === null) storage.removeItem(recordKey);
+  else storage.setItem(recordKey, recordValue);
+}
+
+function writeChanges(change, stored) {
+  const writtenRecords = [];
+  let storage;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+    storage = localStorage;
+    function applyRecord(recordKey, recordValue) {
+      const previousValue = storage.getItem(recordKey);
+      if (previousValue === recordValue) return;
+      writeRecord(storage, recordKey, recordValue);
+      writtenRecords.push({ recordKey, previousValue, recordValue });
+    }
+
+    // Descarta las altas sobrantes del ámbito antes de liberar sus plazas.
+    if (change.kind === "import" || (change.kind === "holiday" && change.recordValue === false)) {
+      const holidayList = change.kind === "import" ? "customHolidays" : change.holidayList;
+      const planningYear = change.planningYear ?? change.iso.slice(0, 4);
+      for (const { recordKey, change: holidayEntry, raw } of stored.rejectedRecords) {
+        if (holidayEntry.holidayList === holidayList && holidayEntry.region === change.region && typeof holidayEntry.iso === "string" && holidayEntry.iso.startsWith(`${planningYear}-`) &&
+            storage.getItem(recordKey) === raw) applyRecord(recordKey, null);
+      }
+    }
+    for (const operation of changesToPersist(change, stored.stateData)) {
+      const recordKey = CHANGE_PREFIX + JSON.stringify(changeKey(operation));
+      const recordValue = operation.recordValue === false
+        ? null
+        : JSON.stringify(operation);
+      applyRecord(recordKey, recordValue);
+    }
   } catch {
+    for (const { recordKey, previousValue, recordValue } of writtenRecords.reverse()) {
+      try {
+        // Otra pestaña puede haber editado ese registro después de escribirlo.
+        if (storage.getItem(recordKey) === recordValue) writeRecord(storage, recordKey, previousValue);
+      } catch {
+        // El almacenamiento puede haber quedado inaccesible por completo.
+      }
+    }
     showStorageWarning();
   }
 }
 
-function saveChange() {
-  writeState(state);
+function saveChange(change, refresh = renderAll) {
+  const stored = storageAvailable ? readState() : null;
+  let otherTabChanges = false;
+  if (stored) {
+    // Conserva la vista local; solo un cambio explícito actualiza la preferencia.
+    const stateData = { ...stored.stateData, planningYear: state.planningYear, region: state.region };
+    otherTabChanges = JSON.stringify(stateData) !== JSON.stringify(state);
+    Object.assign(state, structuredClone(stateData));
+  }
+
+  const changed = applyChange(state, change);
+  if (changed && stored) writeChanges(change, stored);
+  if (otherTabChanges) renderAll();
+  else if (changed) refresh();
+  return changed;
 }
 
 // ---- Render ----
@@ -866,18 +1023,15 @@ $planningYear.addEventListener("change", () => {
     renderYearSelector();
     return;
   }
+  const planningYear = $planningYear.value;
   resetHolidayDrafts();
-  state.planningYear = $planningYear.value;
-  state.selections[state.planningYear] ??= [];
-  saveChange();
-  renderAll();
+  saveChange({ kind: "planningYear", planningYear });
 });
 
 $region.addEventListener("change", () => {
-  state.region = $region.value;
+  const region = $region.value;
   resetHolidayDrafts();
-  saveChange();
-  renderAll();
+  saveChange({ kind: "region", region });
 });
 
 $balanceStartDate.addEventListener("click", () => openDatePicker($balanceStartDate));
@@ -889,9 +1043,7 @@ $datePickerDays.addEventListener("click", (event) => {
   setDateControl(control, iso);
   closeDatePicker(true);
   if (control === $balanceStartDate) {
-    state.balanceStarts[state.planningYear] = iso;
-    saveChange();
-    renderAll();
+    saveChange({ kind: "balanceStarts", planningYear: state.planningYear, iso });
   } else {
     setHolidayError(control);
   }
@@ -920,12 +1072,8 @@ document.addEventListener("click", dismissDatePickerOutside);
 document.addEventListener("focusin", dismissDatePickerOutside);
 
 $customRegional.addEventListener("change", () => {
-  const regions = new Set(state.customOverrides[state.planningYear] || []);
-  if ($customRegional.checked) regions.add(state.region);
-  else regions.delete(state.region);
-  state.customOverrides[state.planningYear] = [...regions];
-  saveChange();
-  renderAll();
+  const { planningYear, region } = state;
+  saveChange({ kind: "customOverrides", planningYear, region, recordValue: $customRegional.checked });
 });
 
 $localRegionSource.addEventListener("change", () => {
@@ -933,14 +1081,15 @@ $localRegionSource.addEventListener("change", () => {
 });
 
 $importCustomHolidays.addEventListener("click", () => {
+  const { planningYear, region } = state;
   const source = $localRegionSource.value;
-  if (!source || source === state.region) return;
-  const entries = regionalHolidayEntries(state.planningYear, source);
+  if (!source || source === region) return;
+  const entries = regionalHolidayEntries(planningYear, source);
   if (entries.length === 0 || entries.length > MAX_CUSTOM_HOLIDAYS) return;
   if (state.customHolidays.some(isCurrentHoliday) &&
-      !window.confirm(`¿Reemplazar la lista de festivos personalizados de ${state.region} (${state.planningYear})?`)) return;
+      !window.confirm(`¿Reemplazar la lista de festivos personalizados de ${region} (${planningYear})?`)) return;
   const imported = entries
-    .map(([iso, holiday]) => ({ iso, holidayName: holiday.name, region: state.region, fixed: true }));
+    .map(([iso, holiday]) => ({ iso, holidayName: holiday.name, region, fixed: true }));
   replaceCustomHolidays(imported);
 });
 
@@ -952,10 +1101,9 @@ $clearCustomHolidays.addEventListener("click", () => {
 });
 
 function replaceCustomHolidays(holidays) {
-  state.customHolidays = state.customHolidays.filter((holiday) => !isCurrentHoliday(holiday)).concat(holidays);
   setHolidayError($customDate);
-  saveChange();
-  renderAll();
+  const { planningYear, region } = state;
+  saveChange({ kind: "import", planningYear, region, recordValue: holidays });
 }
 
 function setHolidayError(dateControl, message = "", invalidDate = false) {
@@ -969,10 +1117,11 @@ function bindHolidayForm(formId, dateControl, nameControl, list, stateKey, limit
   dateControl.addEventListener("click", () => openDatePicker(dateControl));
   document.getElementById(formId).addEventListener("submit", (event) => {
     event.preventDefault();
+    const { planningYear, region } = state;
     const iso = dateControl.value;
     const holidays = state[stateKey];
-    if (!iso.startsWith(`${state.planningYear}-`)) {
-      setHolidayError(dateControl, `Elige una fecha de ${state.planningYear}.`, true);
+    if (!iso.startsWith(`${planningYear}-`)) {
+      setHolidayError(dateControl, `Elige una fecha de ${planningYear}.`, true);
       return;
     }
     if (savedHolidayAt(holidays, iso)) {
@@ -992,23 +1141,26 @@ function bindHolidayForm(formId, dateControl, nameControl, list, stateKey, limit
       setHolidayError(dateControl, `La lista admite hasta ${limit} festivos ${custom ? "personalizados" : "municipales"}.`);
       return;
     }
-    holidays.push({ iso, holidayName: nameControl.value.trim() || "Festivo local", region: state.region });
+    const holidayName = nameControl.value.trim() || "Festivo local";
+    if (!saveChange({ kind: "holiday", holidayList: stateKey, iso, region, holidayName, recordValue: true })) {
+      const message = savedHolidayAt(state[stateKey], iso)
+        ? "Esta fecha ya está añadida a la lista."
+        : `La lista admite hasta ${limit} festivos ${custom ? "personalizados" : "municipales"}.`;
+      setHolidayError(dateControl, message);
+      return;
+    }
     setDateControl(dateControl, "");
     nameControl.value = "";
     setHolidayError(dateControl);
-    saveChange();
-    renderAll();
   });
   list.addEventListener("click", (event) => {
     const button = event.target.closest("button.remove-button[data-iso]");
     if (!button) return;
     const index = [...list.querySelectorAll("button.remove-button")].indexOf(button);
-    state[stateKey] = state[stateKey].filter((holiday) =>
-      holiday.iso !== button.dataset.iso || holiday.region !== state.region,
-    );
+    const { iso } = button.dataset;
+    const { region } = state;
     setHolidayError(dateControl);
-    saveChange();
-    renderAll();
+    saveChange({ kind: "holiday", holidayList: stateKey, iso, region, recordValue: false });
     const remaining = list.querySelectorAll("button.remove-button");
     const nextFocus = remaining[index] || remaining[index - 1] || dateControl;
     nextFocus.focus({ preventScroll: true });
@@ -1023,9 +1175,9 @@ $carryoverUnits.addEventListener("keydown", (event) => {
 });
 
 $carryoverUnits.addEventListener("change", () => {
-  state.carryoverUnits[state.planningYear] = parseFloat($carryoverUnits.value) || 0;
-  saveChange();
-  renderBalanceSummary();
+  const planningYear = state.planningYear;
+  const value = parseFloat($carryoverUnits.value) || 0;
+  saveChange({ kind: "carryoverUnits", planningYear, recordValue: value }, renderBalanceSummary);
 });
 
 function calendarDayButton(iso) {
@@ -1076,38 +1228,30 @@ function updateCalendarDay(button, selected) {
   }
 }
 
+function saveDay(iso, isSelected) {
+  saveChange({ kind: "days", dateList: [iso], recordValue: isSelected }, () => {
+    const button = calendarDayButton(iso);
+    if (button) updateCalendarDay(button, isSelected);
+    renderSelection();
+  });
+}
+
 $calendar.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-iso]:enabled");
   if (!btn) return;
   const iso = btn.dataset.iso;
   setCalendarTabStop(btn);
-  // La selección pertenece al año del día (los meses extra del año siguiente
-  // se guardan en la selección de ese año)
-  const dateYear = iso.slice(0, 4);
-  state.selections[dateYear] ??= [];
-  const yearSelection = state.selections[dateYear];
-  const i = yearSelection.indexOf(iso);
-  if (i >= 0) yearSelection.splice(i, 1); else yearSelection.push(iso);
-  saveChange();
-  updateCalendarDay(btn, i < 0);
-  renderSelection();
+  saveDay(iso, !selectedDates(iso.slice(0, 4)).includes(iso));
 });
 
 $selectedDaysList.addEventListener("click", (e) => {
   const remove = e.target.closest("button.remove-button[data-iso]");
   if (!remove) return;
   const iso = remove.dataset.iso;
-  const yearSelection = state.selections[iso.slice(0, 4)] || [];
-  const i = yearSelection.indexOf(iso);
-  if (i < 0) return;
   const row = remove.closest("tr");
   const neighbor = row.nextElementSibling || row.previousElementSibling;
   const nextIso = neighbor?.querySelector("button.remove-button")?.dataset.iso;
-  yearSelection.splice(i, 1);
-  saveChange();
-  const button = calendarDayButton(iso);
-  if (button) updateCalendarDay(button, false);
-  renderSelection();
+  saveDay(iso, false);
   const nextRemove = nextIso && $selectedDaysList.querySelector(`button.remove-button[data-iso="${nextIso}"]`);
   (nextRemove || document.getElementById("selected-days-heading")).focus();
 });
@@ -1136,14 +1280,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("clear-selection-button").addEventListener("click", () => {
-  const year = Number(state.planningYear);
-  const charged = new Set(daysChargedTo(year));
-  for (const selectionYear of [year, year + 1]) {
-    state.selections[selectionYear] = selectedDates(selectionYear).filter((iso) => !charged.has(iso));
-  }
-  saveChange();
-  renderCalendar();
-  renderSelection();
+  const dateList = daysChargedTo(state.planningYear);
+  saveChange({ kind: "days", dateList, recordValue: false }, () => {
+    renderCalendar();
+    renderSelection();
+  });
 });
 
 // ---- Init ----

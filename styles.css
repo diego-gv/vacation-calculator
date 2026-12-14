@@ -1,5 +1,5 @@
 :root {
-  --color-orange: #e8871e;
+  --color-orange: #a64e00;
   --color-text: #333;
   --color-gray: #777;
   --color-red: #c0392b;
@@ -535,6 +535,7 @@ button.secondary {
   font-size: 0.82rem;
 }
 .calendar-day:disabled { cursor: default; }
+.calendar-day:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
 
 /* Círculo interior */
 .calendar-day .day-number {
@@ -551,8 +552,8 @@ button.secondary {
 
 .calendar-day.weekend { color: #b5b5b5; }
 
-.calendar-day.bookable .day-number { border: 1px solid transparent; }
-.calendar-day.bookable:hover .day-number { border-color: var(--color-orange); }
+.calendar-day:enabled .day-number { border: 1px solid transparent; }
+.calendar-day:enabled:hover .day-number { border-color: var(--color-orange); }
 
 /* Días del año siguiente con cargo al saldo actual: sombreado de toda la celda */
 .calendar-day.unlimited:not(.selected) { background: #e7f5ee; }  /* 1-7 de enero: sin límite */

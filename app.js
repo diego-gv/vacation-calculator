@@ -11,6 +11,7 @@ const DEFAULT_REGION = "Comunidad de Madrid";
 const BASE_BALANCE = 24;
 const MAX_MUNICIPAL_HOLIDAYS = 2;
 const MAX_CUSTOM_HOLIDAYS = 6;
+const fullDate = new Intl.DateTimeFormat("es-ES", { dateStyle: "full" });
 
 const HOLIDAY_TYPES = {
   national: { className: "national-holiday", label: "Festivo nacional" },
@@ -504,7 +505,8 @@ function renderDayCell(iso, dayOfMonth, selected) {
   const dateYear = iso.slice(0, 4);
   const customCalendar = usesCustomHolidays(dateYear);
   const holiday = holidayForDate(iso, customCalendar);
-  const weekday = parseISO(iso).getDay();
+  const date = parseISO(iso);
+  const weekday = date.getDay();
   const weekend = isWeekend(weekday);
   const canRequest = !holiday && !weekend;
   const disabled = !canRequest && !selected;
@@ -518,6 +520,7 @@ function renderDayCell(iso, dayOfMonth, selected) {
     title = `${type.label} · ${holiday.name}`;
   } else if (weekend) {
     classes += " weekend";
+    title = "Fin de semana";
   } else {
     classes += " bookable";
     title = `Peso: ${fmtNum(weight)} ud`;
@@ -536,15 +539,6 @@ function renderDayCell(iso, dayOfMonth, selected) {
     }
   }
 
-  if (selected) {
-    if (customCalendar && holiday && holiday.type !== "national") {
-      title += " · Día escogido";
-    } else {
-      classes += " selected";
-      title = `Escogido · ${title || `Peso: ${fmtNum(weight)} ud`}`;
-    }
-  }
-
   if (!holiday && customCalendar) {
     const reference = holidayForDate(iso, false);
     if (reference) {
@@ -555,7 +549,19 @@ function renderDayCell(iso, dayOfMonth, selected) {
     }
   }
 
-  return `<button class="${classes}" data-iso="${iso}" title="${escapeHtml(title)}" ${disabled ? "disabled" : `aria-pressed="${selected}"`}><span class="day-number">${dayOfMonth}</span></button>`;
+  const label = `${fullDate.format(date)} · ${title}`;
+  if (selected) {
+    if (customCalendar && holiday && holiday.type !== "national") {
+      title += " · Día escogido";
+    } else {
+      classes += " selected";
+      title = `Escogido · ${title}`;
+    }
+  }
+
+  return `<button class="${classes}" data-iso="${iso}" tabindex="-1" aria-label="${escapeHtml(label)}"
+    title="${escapeHtml(title)}"
+    ${disabled ? "disabled" : `aria-pressed="${selected}"`}><span class="day-number">${dayOfMonth}</span></button>`;
 }
 
 function renderMonth(monthIndex, planningYear, selected) {
@@ -565,14 +571,14 @@ function renderMonth(monthIndex, planningYear, selected) {
   const { firstOutsideDay, previousLastDay, lastDay, trailingDays } = monthGrid(planningYear, monthIndex);
 
   for (let dayOfMonth = firstOutsideDay; dayOfMonth <= previousLastDay; dayOfMonth++) {
-    html += `<span class="calendar-day outside-month"><span class="day-number">${dayOfMonth}</span></span>`;
+    html += `<span class="calendar-day outside-month" aria-hidden="true"><span class="day-number">${dayOfMonth}</span></span>`;
   }
   for (let dayOfMonth = 1; dayOfMonth <= lastDay; dayOfMonth++) {
     const iso = toISO(planningYear, monthIndex, dayOfMonth);
     html += renderDayCell(iso, dayOfMonth, selected.has(iso));
   }
   for (let dayOfMonth = 1; dayOfMonth <= trailingDays; dayOfMonth++) {
-    html += `<span class="calendar-day outside-month"><span class="day-number">${dayOfMonth}</span></span>`;
+    html += `<span class="calendar-day outside-month" aria-hidden="true"><span class="day-number">${dayOfMonth}</span></span>`;
   }
   return html + "</div></div>";
 }
@@ -590,7 +596,10 @@ function updateTodayHighlight(now = new Date()) {
   const previous = $calendar.querySelector(".today");
   if (previous?.dataset.iso === iso) return;
   previous?.classList.remove("today");
-  $calendar.querySelector(`[data-iso="${iso}"]`)?.classList.add("today");
+  previous?.removeAttribute("aria-current");
+  const today = calendarDayButton(iso);
+  today?.classList.add("today");
+  today?.setAttribute("aria-current", "date");
 }
 
 function refreshTodayAtMidnight() {
@@ -601,6 +610,8 @@ function refreshTodayAtMidnight() {
 }
 
 function renderCalendar() {
+  const previous = $calendar.querySelector('button[tabindex="0"]');
+  const hadFocus = previous === document.activeElement;
   const planningYear = Number(state.planningYear);
   const nextYear = planningYear + 1;
   const selected = new Set(selectedDates(planningYear));
@@ -619,6 +630,10 @@ function renderCalendar() {
 
   $calendar.innerHTML = html;
   updateTodayHighlight();
+  const sameDay = previous && calendarDayButton(previous.dataset.iso);
+  const tabStop = sameDay && !sameDay.disabled ? sameDay : $calendar.querySelector("button:enabled");
+  setCalendarTabStop(tabStop);
+  if (hadFocus) tabStop?.focus({ preventScroll: true });
 }
 
 function selectedDates(year) {
@@ -1013,20 +1028,59 @@ $carryoverUnits.addEventListener("change", () => {
   renderBalanceSummary();
 });
 
+function calendarDayButton(iso) {
+  return $calendar.querySelector(`button[data-iso="${iso}"]`);
+}
+
+function setCalendarTabStop(button) {
+  if (!button) return;
+  const current = $calendar.querySelector('button[tabindex="0"]');
+  if (current) current.tabIndex = -1;
+  button.tabIndex = 0;
+}
+
+function nextEnabledCalendarDay(iso, step) {
+  const date = parseISO(iso);
+  while (true) {
+    date.setDate(date.getDate() + step);
+    const button = calendarDayButton(toISO(date.getFullYear(), date.getMonth(), date.getDate()));
+    if (!button || !button.disabled) return button;
+  }
+}
+
+$calendar.addEventListener("focusin", (e) => {
+  if (e.target.matches("button[data-iso]:enabled")) setCalendarTabStop(e.target);
+});
+
+$calendar.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (!step || !e.target.matches("button[data-iso]:enabled")) return;
+  e.preventDefault();
+  nextEnabledCalendarDay(e.target.dataset.iso, step)?.focus();
+});
+
 function updateCalendarDay(button, selected) {
   const iso = button.dataset.iso;
   const hadFocus = document.activeElement === button;
+  const wasTabStop = button.tabIndex === 0;
   button.outerHTML = renderDayCell(iso, Number(iso.slice(8)), selected);
   updateTodayHighlight();
-  if (hadFocus) {
-    $calendar.querySelector(`[data-iso="${iso}"]`).focus({ preventScroll: true });
+  if (wasTabStop) {
+    const replacement = calendarDayButton(iso);
+    const tabStop = replacement.disabled
+      ? nextEnabledCalendarDay(iso, 1) || nextEnabledCalendarDay(iso, -1)
+      : replacement;
+    setCalendarTabStop(tabStop);
+    if (hadFocus) tabStop?.focus({ preventScroll: true });
   }
 }
 
 $calendar.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-iso]:enabled");
-  const iso = btn?.dataset?.iso;
-  if (!iso) return;
+  if (!btn) return;
+  const iso = btn.dataset.iso;
+  setCalendarTabStop(btn);
   // La selección pertenece al año del día (los meses extra del año siguiente
   // se guardan en la selección de ese año)
   const dateYear = iso.slice(0, 4);
@@ -1040,16 +1094,22 @@ $calendar.addEventListener("click", (e) => {
 });
 
 $selectedDaysList.addEventListener("click", (e) => {
-  if (!e.target.classList.contains("remove-button")) return;
-  const iso = e.target.dataset.iso;
+  const remove = e.target.closest("button.remove-button[data-iso]");
+  if (!remove) return;
+  const iso = remove.dataset.iso;
   const yearSelection = state.selections[iso.slice(0, 4)] || [];
   const i = yearSelection.indexOf(iso);
   if (i < 0) return;
+  const row = remove.closest("tr");
+  const neighbor = row.nextElementSibling || row.previousElementSibling;
+  const nextIso = neighbor?.querySelector("button.remove-button")?.dataset.iso;
   yearSelection.splice(i, 1);
   saveChange();
-  const button = $calendar.querySelector(`[data-iso="${iso}"]`);
+  const button = calendarDayButton(iso);
   if (button) updateCalendarDay(button, false);
   renderSelection();
+  const nextRemove = nextIso && $selectedDaysList.querySelector(`button.remove-button[data-iso="${nextIso}"]`);
+  (nextRemove || document.getElementById("selected-days-heading")).focus();
 });
 
 $weightsButton.addEventListener("click", openWeightsDialog);

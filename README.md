@@ -12,6 +12,8 @@ Abre [`index.html`](index.html) en tu navegador desde una copia local del reposi
 2. **Configura tu calendario personal si es distinto.** En **Festivos personalizados**, importa los festivos autonómicos de otra comunidad o añade las fechas a mano, hasta un máximo de seis. Puedes completar la importación con fechas municipales. Cada importación reemplaza la lista personalizada.
 3. **Compara y elige tus días.** La lista empareja los festivos por cercanía y señala cuáles faltan por cubrir o sobran. Activa **Usar mis festivos** para aplicar tu lista en lugar de los festivos autonómicos y municipales de referencia. Los festivos nacionales se mantienen. Marca los días que quieras y revisa el saldo, los avisos y el desglose por peso en **Resumen**.
 
+Con **Usar mis festivos** activo, **Avisos para la empresa** compara las fechas del año seleccionado. Muestra qué festivos solo aparecen en uno de los dos calendarios y señala los fines de semana y las fechas ya escogidas como vacaciones.
+
 > Tus ajustes y selecciones se guardan en el navegador mediante `localStorage`.
 
 ## Cómo se calcula el saldo

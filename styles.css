@@ -390,6 +390,7 @@ main {
   grid-column: 2;
   color: #666;
 }
+.municipal-holiday-list.custom-calendar-active li > span { color: var(--color-gray); }
 .local-holiday-list .regional-arrow { color: var(--color-gray); }
 .local-holiday-list .regional-match { color: var(--color-blue); }
 .local-holiday-coverage {
@@ -582,6 +583,8 @@ button.secondary {
 /* Festivos regionales en azul, nacionales en rojo y locales en morado */
 .calendar-day.regional-holiday { color: var(--color-blue); }
 .calendar-day.regional-holiday .day-number { background: var(--color-blue); }
+.calendar-day.regional-holiday-reference:not(.selected) .day-number { background: #e6f1f8; color: #516b78; }
+.calendar-day.local-reference:not(.selected) .day-number { background: #f3e8f7; color: #775582; }
 .calendar-day.national-holiday { color: var(--color-red); }
 .calendar-day.national-holiday .day-number { background: var(--color-red); }
 .calendar-day.local { color: var(--color-local); }
@@ -633,6 +636,28 @@ button.secondary {
   padding: 0 0.25rem;
 }
 .empty-state { color: var(--color-gray); font-style: italic; }
+
+.holiday-notices {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e4e4e4;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.holiday-notices h3 { margin: 0; font-size: 1rem; }
+.holiday-notices p { margin: 0.5rem 0 0; }
+.holiday-notice-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.holiday-notice-groups h4 { margin: 0; font-size: inherit; }
+.holiday-notice-groups p { margin: 0.25rem 0 0.4rem; }
+.holiday-notices ul { margin: 0; padding-inline-start: 1.2rem; }
+.holiday-notices li + li { margin-top: 0.2rem; }
+.holiday-notices time { white-space: nowrap; }
+.holiday-notices li span { color: #666; }
 
 .calendar-guide {
   margin: 1.25rem 0;

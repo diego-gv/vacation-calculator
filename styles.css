@@ -361,6 +361,10 @@ main {
   overflow-wrap: anywhere;
 }
 .municipal-holiday-list li { grid-template-columns: 1.15rem minmax(0, 1fr); }
+.local-holiday-list .fixed-holiday > span:first-child {
+  grid-column: 2;
+  color: #666;
+}
 .local-holiday-list .regional-arrow { color: var(--color-gray); }
 .local-holiday-list .regional-match { color: var(--color-blue); }
 .local-holiday-coverage {

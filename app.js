@@ -341,6 +341,16 @@ function matchHolidayDates(localDates, referenceDates) {
   return matches;
 }
 
+function holidayListItem({ iso, holidayName, fixed }, match = "") {
+  const date = formatDayMonth(iso);
+  const remove = fixed ? "" : `<button class="remove-button" type="button" title="Quitar" aria-label="Quitar el ${date}" data-iso="${iso}">✕</button>`;
+  return `<li${fixed ? ' class="fixed-holiday"' : ""}>
+    ${remove}
+    <span>${date} · ${escapeHtml(holidayName)}</span>
+    ${match}
+  </li>`;
+}
+
 function renderCustomHolidays() {
   const sortedHolidays = state.customHolidays
     .filter(isCurrentHoliday)
@@ -359,17 +369,11 @@ function renderCustomHolidays() {
   const matches = matchHolidayDates(localDates, referenceDates);
   $customHolidayList.innerHTML = sortedHolidays.map((f) => {
     const matchedDate = matches.get(f.iso);
-    const date = formatDayMonth(f.iso);
     const match = matchedDate && matchedDate !== f.iso
       ? `<span class="regional-arrow" role="img" aria-label="reemplaza a">→</span>
         <span class="regional-match">${formatDayMonth(matchedDate)} · ${escapeHtml(referenceHolidays.get(matchedDate).name)}</span>`
       : "";
-    return `
-    <li>
-      <button class="remove-button" type="button" title="Quitar" aria-label="Quitar el ${date}" data-iso="${f.iso}">✕</button>
-      <span>${date} · ${escapeHtml(f.holidayName)}</span>
-      ${match}
-    </li>`;
+    return holidayListItem(f, match);
   }).join("");
 
   $localHolidayCoverage.textContent = "";
@@ -388,14 +392,11 @@ function renderMunicipalHolidays() {
   const holidays = state.municipalHolidays.filter(isCurrentHoliday);
   const limitReached = holidays.length >= MAX_MUNICIPAL_HOLIDAYS;
   $localHolidayDate.disabled = $localHolidayName.disabled = $localHolidayButton.disabled = limitReached;
-  $localHolidayList.innerHTML = holidays
-    .sort((a, b) => a.iso.localeCompare(b.iso)).map((holiday) => {
-      const date = formatDayMonth(holiday.iso);
-      return `<li>
-        <button class="remove-button" type="button" title="Quitar" aria-label="Quitar el ${date}" data-iso="${holiday.iso}">✕</button>
-        <span>${date} · ${escapeHtml(holiday.holidayName)}</span>
-      </li>`;
-    }).join("");
+  const regional = regionalHolidayEntries(state.planningYear, state.region)
+    .map(([iso, holiday]) => ({ iso, holidayName: holiday.name, fixed: true }));
+  $localHolidayList.innerHTML = [...regional, ...holidays]
+    .sort((a, b) => a.iso.localeCompare(b.iso))
+    .map((holiday) => holidayListItem(holiday)).join("");
 }
 
 function renderDayCell(iso, dayOfMonth, selected) {
@@ -705,7 +706,7 @@ $localRegionSource.addEventListener("change", () => {
   const entries = regionalHolidayEntries(state.planningYear, source);
   if (entries.length === 0 || entries.length > MAX_CUSTOM_HOLIDAYS) return;
   const imported = entries
-    .map(([iso, holiday]) => ({ iso, holidayName: holiday.name, region: state.region }));
+    .map(([iso, holiday]) => ({ iso, holidayName: holiday.name, region: state.region, fixed: true }));
   state.customHolidays = state.customHolidays.filter((holiday) => !isCurrentHoliday(holiday)).concat(imported);
   saveChange();
   renderAll();

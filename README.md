@@ -4,6 +4,8 @@ Compara tus festivos con los del calendario de referencia y calcula tu saldo. Us
 
 **Calendario laboral de España · Saldo por unidades · Datos guardados en el navegador**
 
+> Esta calculadora utiliza reglas propias de saldo y pesos que pueden no ajustarse a todos los contextos laborales.
+
 ## Empezar
 
 Abre [`index.html`](index.html) en tu navegador desde una copia local del repositorio. La aplicación funciona con HTML, CSS y JavaScript, sin instalación ni servidor.

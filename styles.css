@@ -722,6 +722,7 @@ button.secondary {
   line-height: 1.5;
 }
 .page-footer p { margin: 0; }
+.page-footer .page-footer-disclaimer { margin-top: 0.4rem; }
 .page-footer .page-footer-label { margin-bottom: 0.2rem; color: var(--color-text); font-weight: 600; }
 .page-footer a { color: var(--color-blue); text-underline-offset: 0.15em; }
 .back-to-top { align-self: center; justify-self: start; white-space: nowrap; }

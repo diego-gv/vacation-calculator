@@ -13,10 +13,11 @@ const MAX_CARRYOVER_UNITS = 2;
 const MAX_MUNICIPAL_HOLIDAYS = 2;
 const MAX_CUSTOM_HOLIDAYS = 6;
 const HOLIDAY_PERIOD_WEIGHT = 0.9;
-const EXTRA_REDUCED_DATES = new Set([
-  "2026-12-09", "2026-12-10",
-  "2027-01-07", "2027-12-07", "2027-12-09",
-]);
+// Un año con la jornada revisada puede tener una lista vacía de excepciones.
+const EXTRA_REDUCED_DATES_BY_YEAR = {
+  2026: ["12-09", "12-10"],
+  2027: ["01-07", "12-07", "12-09"],
+};
 const fullDate = new Intl.DateTimeFormat("es-ES", { dateStyle: "full" });
 
 const HOLIDAY_TYPES = {
@@ -175,11 +176,13 @@ function isReducedHolidayPeriod(iso) {
 }
 
 function workingDayWeight(iso, weekday) {
-  const fixedWeight = state.dayWeights[iso] ?? SPECIAL_WEIGHTS[iso.slice(5)];
+  const monthDay = iso.slice(5);
+  const fixedWeight = state.dayWeights[iso] ?? SPECIAL_WEIGHTS[monthDay];
   if (fixedWeight !== undefined) return fixedWeight;
   const month = iso.slice(5, 7);
   if (weekday === 5 || month === "07" || month === "08") return FRIDAY_WEIGHT;
-  return EXTRA_REDUCED_DATES.has(iso) || isReducedHolidayPeriod(iso) ? HOLIDAY_PERIOD_WEIGHT : 1;
+  const hasAnnualException = EXTRA_REDUCED_DATES_BY_YEAR[iso.slice(0, 4)]?.includes(monthDay);
+  return hasAnnualException || isReducedHolidayPeriod(iso) ? HOLIDAY_PERIOD_WEIGHT : 1;
 }
 
 // ---- Persistencia ----
@@ -475,6 +478,7 @@ const $customRegional = document.getElementById("custom-regional");
 const $customHolidayList = document.getElementById("custom-holidays-list");
 const $localHolidayList = document.getElementById("local-holiday-list");
 const $localHolidayCoverage = document.getElementById("local-holiday-coverage");
+const $annualDataWarning = document.getElementById("annual-data-warning");
 const $yearNotice = document.getElementById("year-notice");
 const $calendar = document.getElementById("calendar");
 const $balanceSummary = document.getElementById("balance-summary");
@@ -545,6 +549,23 @@ function renderLocalSources() {
   $importCustomHolidays.disabled = !$localRegionSource.value;
 }
 
+function renderAnnualDataWarning(hasOfficialCalendar) {
+  const year = state.planningYear;
+  const pending = [];
+  if (!hasOfficialCalendar) {
+    pending.push("Calendario laboral del BOE pendiente. Por ahora solo se indican los festivos nacionales de fecha fija.");
+  }
+  if (!Object.hasOwn(EXTRA_REDUCED_DATES_BY_YEAR, year)) {
+    pending.push("Revisar si hay excepciones de peso adicionales por días especiales o puentes.");
+  }
+  $annualDataWarning.innerHTML = pending.length
+    ? `<div class="annual-data-warning">
+        <p><strong>${uiIcon("warning")} Datos pendientes para ${year}</strong></p>
+        <ul>${pending.map((item) => `<li>${item}</li>`).join("")}</ul>
+      </div>`
+    : "";
+}
+
 function renderControls() {
   renderYearSelector();
   $region.value = state.region;
@@ -559,8 +580,9 @@ function renderControls() {
   const source = cal?.regions[state.region] && cal.source;
   $yearNotice.innerHTML = source
     ? `Festivos nacionales y regionales según el <a href="${source}">calendario laboral oficial</a>.`
-    : "Calendario provisional. La base oficial incluye los festivos nacionales de fecha fija.";
-  $yearNotice.classList.toggle("warning", !source);
+    : "";
+  $yearNotice.hidden = !source;
+  renderAnnualDataWarning(Boolean(source));
 }
 
 function renderDatePicker() {

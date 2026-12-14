@@ -54,6 +54,8 @@ El selector ofrece los años desde 2026 hasta el actual. A partir del 1 de octub
 
 El repositorio incluye los calendarios de 2026 y 2027 para las 17 comunidades y las dos ciudades autónomas. Si falta el calendario de un año, la aplicación lo marca como provisional y aplica las fechas nacionales fijas de referencia junto con los festivos que hayas añadido. [BOE 2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667) · [BOE 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254)
 
+Debajo de la descripción se indican los datos pendientes de incorporar para el año seleccionado: el calendario del BOE o las excepciones de peso del calendario de jornada.
+
 Los calendarios precargados tienen alcance autonómico. Para los festivos insulares de Canarias y las sustituciones de Arán, consulta las notas de la resolución de tu año y ajusta tu calendario personalizado según corresponda.
 
 ## Mantener el proyecto
@@ -70,3 +72,5 @@ Para incorporar un año, añade su resolución y sus fechas en `data/public_holi
 ```sh
 python3 data/generate_calendars.py
 ```
+
+Cuando revises el calendario de jornada de un año, añade su entrada en `EXTRA_REDUCED_DATES_BY_YEAR` de `app.js` con las fechas excepcionales en formato `MM-DD`. Usa una lista vacía si la revisión confirma que solo se aplican las reglas generales.

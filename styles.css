@@ -358,10 +358,15 @@ main {
   align-items: center;
   gap: 0.5rem;
 }
-.holiday-form-actions { flex-wrap: nowrap; max-width: 100%; min-width: 0; }
-.holiday-form-actions select { min-width: 0; }
-.holiday-form :disabled { opacity: 0.5; cursor: default; }
+.holiday-form-actions { margin-top: 0.5rem; }
+.holiday-form-actions select { max-width: 100%; }
+.holiday-form-actions :disabled { opacity: 0.5; cursor: default; }
 .holiday-form input { flex: 1; min-width: 12rem; }
+.holiday-form .holiday-form-error {
+  margin: 0;
+  color: var(--color-red);
+}
+.holiday-form-error:not(:empty) { flex-basis: 100%; }
 .local-holiday-list {
   list-style: none;
   margin: 0.5rem 0 0;

@@ -123,10 +123,11 @@
       <p>Consulta los festivos autonómicos y añade hasta dos fechas de tu localidad.</p>
       <form class="holiday-form" id="municipal-holiday-form">
         <div class="date-field">
-          <button type="button" class="secondary date-trigger" id="local-holiday-date" aria-labelledby="local-holidays-heading local-holiday-date" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
+          <button type="button" class="secondary date-trigger" id="local-holiday-date" aria-labelledby="local-holidays-heading local-holiday-date" aria-describedby="municipal-holiday-error" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
         </div>
         <input type="text" id="local-holiday-name" placeholder="Nombre (ej. Bando de la Huerta)" aria-label="Nombre del festivo municipal">
         <button id="add-local-holiday-button" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg> Añadir</button>
+        <p id="municipal-holiday-error" class="holiday-form-error" role="alert"></p>
       </form>
       <ul id="local-holiday-list" class="local-holiday-list municipal-holiday-list"></ul>
 
@@ -142,14 +143,17 @@
         <p>Importa festivos autonómicos o añade fechas a mano, hasta seis en total. Cada importación reemplaza la lista completa.</p>
         <form class="holiday-form" id="custom-holiday-form">
           <div class="date-field">
-            <button type="button" class="secondary date-trigger" id="custom-holiday-date" aria-labelledby="custom-holidays-heading custom-holiday-date" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
+            <button type="button" class="secondary date-trigger" id="custom-holiday-date" aria-labelledby="custom-holidays-heading custom-holiday-date" aria-describedby="custom-holiday-error" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
           </div>
           <input type="text" id="custom-holiday-name" placeholder="Nombre del festivo" aria-label="Nombre del festivo personalizado">
-          <div class="holiday-form-actions">
-            <button id="add-custom-holiday" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg> Añadir</button>
-            <select id="local-region-source" title="Importar reemplaza la lista personalizada" aria-label="Importar festivos regionales de otra comunidad"></select>
-          </div>
+          <button id="add-custom-holiday" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg> Añadir</button>
+          <p id="custom-holiday-error" class="holiday-form-error" role="alert"></p>
         </form>
+        <div class="holiday-form-actions">
+          <select id="local-region-source" aria-label="Comunidad de la que importar festivos"></select>
+          <button id="import-custom-holidays" type="button" class="secondary" disabled>Importar festivos</button>
+          <button id="clear-custom-holidays" type="button" class="secondary" disabled>Vaciar lista personalizada</button>
+        </div>
         <ul id="custom-holidays-list" class="local-holiday-list"></ul>
         <output id="local-holiday-coverage" class="local-holiday-coverage" role="status"></output>
       </section>

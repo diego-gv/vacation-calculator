@@ -450,7 +450,7 @@ button.secondary {
   gap: 1.25rem;
 }
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- Calendario ---- */
@@ -488,13 +488,10 @@ button.secondary {
 
 #calendar {
   display: grid;
-  /* Entre 3 y 4 meses por fila: nunca menos de 3 ni más de 4 */
+  /* Siete celdas de 24 px más sus separaciones, con un máximo de cuatro meses. */
   grid-template-columns: repeat(
     auto-fit,
-    minmax(
-      max(min(160px, calc((100% - 2.2rem) / 3)), calc((100% - 3.3rem) / 4)),
-      1fr
-    )
+    minmax(min(100%, max(180px, calc((100% - 3.3rem) / 4))), 1fr)
   );
   gap: 1.1rem;
 }
@@ -515,8 +512,8 @@ button.secondary {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
 }
 
 .weekday-header {

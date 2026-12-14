@@ -735,11 +735,8 @@ function renderWeights() {
 function openWeightsDialog() {
   $weightsTitle.textContent = `Pesos ${state.planningYear} · ${state.region}`;
   renderWeights();
-  $weightsDialog.classList.remove("is-hidden");
-}
-
-function closeWeightsDialog() {
-  $weightsDialog.classList.add("is-hidden");
+  $weightsDialog.showModal();
+  $weightsContent.scrollTop = 0;
 }
 
 // ---- Eventos ----
@@ -905,18 +902,26 @@ $selectedDaysList.addEventListener("click", (e) => {
 });
 
 $weightsButton.addEventListener("click", openWeightsDialog);
-$closeWeightsButton.addEventListener("click", closeWeightsDialog);
+$closeWeightsButton.addEventListener("click", () => $weightsDialog.close());
+$weightsDialog.addEventListener("close", () => $weightsButton.focus());
+$weightsDialog.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const boundary = e.shiftKey ? $closeWeightsButton : $weightsContent;
+  if (document.activeElement !== boundary) return;
+  e.preventDefault();
+  (e.shiftKey ? $weightsContent : $closeWeightsButton).focus();
+});
 $weightsDialog.addEventListener("click", (e) => {
-  if (e.target === $weightsDialog) closeWeightsDialog(); // clic fuera de la caja
+  if (e.target !== $weightsDialog) return;
+  const { left, right, top, bottom } = $weightsDialog.getBoundingClientRect();
+  if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) {
+    $weightsDialog.close();
+  }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape") return;
-  if (datePickerTrigger) {
-    e.preventDefault();
-    closeDatePicker(true);
-  } else if (!$weightsDialog.classList.contains("is-hidden")) {
-    closeWeightsDialog();
-  }
+  if (e.key !== "Escape" || !datePickerTrigger) return;
+  e.preventDefault();
+  closeDatePicker(true);
 });
 
 document.getElementById("clear-selection-button").addEventListener("click", () => {

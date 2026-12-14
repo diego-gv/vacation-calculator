@@ -161,7 +161,7 @@
       <section class="card">
         <div class="card-header">
           <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Calendario</h2>
-          <button id="weights-button" class="secondary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Ver pesos</button>
+          <button id="weights-button" class="secondary" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Ver pesos</button>
         </div>
         <div class="legend">
           <div class="legend-row">
@@ -216,22 +216,20 @@
       <div id="date-picker-days" class="date-picker-months"></div>
     </div>
 
-    <div id="weights-dialog" class="modal is-hidden">
-      <div class="modal-panel">
-        <header class="modal-header">
-          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> <span id="weights-title">Pesos</span></h3>
-          <button id="close-weights-button" class="remove-button" title="Cerrar">✕</button>
-        </header>
-        <div class="modal-note">
-          <div class="weights-row">
-            <div><span class="chip chip-0875">0,875</span> viernes laborables</div>
-            <div><span class="chip chip-05">0,5</span> 24 y 31 de diciembre laborables</div>
-          </div>
-          <div class="excluded-days-row">Los fines de semana no aparecen en la tabla: valen 0.</div>
+    <dialog id="weights-dialog" class="modal" aria-labelledby="weights-title">
+      <header class="modal-header">
+        <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> <span id="weights-title">Pesos</span></h3>
+        <button id="close-weights-button" class="remove-button" type="button" aria-label="Cerrar" autofocus>✕</button>
+      </header>
+      <div class="modal-note">
+        <div class="weights-row">
+          <div><span class="chip chip-0875">0,875</span> viernes laborables</div>
+          <div><span class="chip chip-05">0,5</span> 24 y 31 de diciembre laborables</div>
         </div>
-        <div class="modal-body" id="weights-content"></div>
+        <div class="excluded-days-row">Los fines de semana no aparecen en la tabla: valen 0.</div>
       </div>
-    </div>
+      <div class="modal-body" id="weights-content" role="region" aria-label="Tabla de pesos por día" tabindex="0"></div>
+    </dialog>
 
     <section class="card calendar-guide" aria-labelledby="calendar-guide-heading">
       <h2 id="calendar-guide-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-guide"></use></svg> Cómo usar este calendario</h2>

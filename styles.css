@@ -132,7 +132,7 @@ main {
   font-weight: 700;
   text-align: center;
 }
-.chip-0875 { background: #fff3bf; color: #8a6d00; }
+.chip-0875, .chip-09 { background: #fff3bf; color: #8a6d00; }
 .chip-05 { background: #ffe0b3; color: #a04000; }
 
 .month-title {

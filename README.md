@@ -29,7 +29,12 @@ Cada año parte de **24 unidades**. Usa **Arrastre** para ajustar el saldo inici
 | Viernes laborables y todos los laborables de julio y agosto | 0,875 unidades |
 | 24 y 31 de diciembre, si son laborables | 0,5 unidades |
 | Festivos y fines de semana | 0 unidades |
+| Laborables con jornada reducida antes de Reyes, en Semana Santa y en Navidad, y fechas puntuales indicadas abajo | 0,9 unidades |
 | Resto de días laborables | 1 unidad |
+
+El peso de **0,9** se aplica de lunes a jueves del **2 al 5 de enero** y del **22 al 30 de diciembre** (el día 24 conserva su peso de 0,5), así como el **lunes, martes y miércoles anteriores a Jueves Santo** y el **lunes de Pascua**, siempre que sean laborables.
+
+También se aplica el **9 y 10 de diciembre de 2026** y el **7 de enero, 7 de diciembre y 9 de diciembre de 2027**. Puedes ajustar el coste de cualquier fecha laborable en **Pesos personalizados**.
 
 ### Días con cargo al año anterior
 

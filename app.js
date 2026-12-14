@@ -12,6 +12,11 @@ const BASE_BALANCE = 24;
 const MAX_CARRYOVER_UNITS = 2;
 const MAX_MUNICIPAL_HOLIDAYS = 2;
 const MAX_CUSTOM_HOLIDAYS = 6;
+const HOLIDAY_PERIOD_WEIGHT = 0.9;
+const EXTRA_REDUCED_DATES = new Set([
+  "2026-12-09", "2026-12-10",
+  "2027-01-07", "2027-12-07", "2027-12-09",
+]);
 const fullDate = new Intl.DateTimeFormat("es-ES", { dateStyle: "full" });
 
 const HOLIDAY_TYPES = {
@@ -145,10 +150,36 @@ function dateWeight(iso) {
   return isWeekend(weekday) || holidayForDate(iso) ? 0 : workingDayWeight(iso, weekday);
 }
 
+function easterSundayUTC(year) {
+  // Cómputo gregoriano de Meeus/Jones/Butcher.
+  const goldenNumber = year % 19;
+  const century = Math.floor(year / 100);
+  const yearInCentury = year % 100;
+  const leapCenturies = Math.floor(century / 4);
+  const lunarCorrection = Math.floor((century - Math.floor((century + 8) / 25) + 1) / 3);
+  const epact = (19 * goldenNumber + century - leapCenturies - lunarCorrection + 15) % 30;
+  const weekdayOffset = (32 + 2 * (century % 4) + 2 * Math.floor(yearInCentury / 4) - epact - yearInCentury % 4) % 7;
+  const correction = Math.floor((goldenNumber + 11 * epact + 22 * weekdayOffset) / 451);
+  const dateOffset = epact + weekdayOffset - 7 * correction + 114;
+  return Date.UTC(year, Math.floor(dateOffset / 31) - 1, dateOffset % 31 + 1);
+}
+
+function isReducedHolidayPeriod(iso) {
+  const monthDay = iso.slice(5);
+  if ((monthDay >= "01-02" && monthDay <= "01-05") ||
+      (monthDay >= "12-22" && monthDay <= "12-30")) return true;
+  if (monthDay < "03-01" || monthDay > "04-30") return false;
+  const year = Number(iso.slice(0, 4));
+  const daysUntilEaster = (easterSundayUTC(year) - Date.parse(iso)) / 86_400_000;
+  return daysUntilEaster === -1 || (daysUntilEaster >= 4 && daysUntilEaster <= 6);
+}
+
 function workingDayWeight(iso, weekday) {
+  const fixedWeight = state.dayWeights[iso] ?? SPECIAL_WEIGHTS[iso.slice(5)];
+  if (fixedWeight !== undefined) return fixedWeight;
   const month = iso.slice(5, 7);
-  const hasReducedWeight = weekday === 5 || month === "07" || month === "08";
-  return state.dayWeights[iso] ?? SPECIAL_WEIGHTS[iso.slice(5)] ?? (hasReducedWeight ? FRIDAY_WEIGHT : 1);
+  if (weekday === 5 || month === "07" || month === "08") return FRIDAY_WEIGHT;
+  return EXTRA_REDUCED_DATES.has(iso) || isReducedHolidayPeriod(iso) ? HOLIDAY_PERIOD_WEIGHT : 1;
 }
 
 // ---- Persistencia ----

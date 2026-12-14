@@ -16,7 +16,7 @@ Abre [`index.html`](index.html) en tu navegador desde una copia local del reposi
 
 ## Cómo se calcula el saldo
 
-Cada año parte de **24 unidades**. Usa **Adicionales** para sumar o restar unidades al saldo inicial. El coste de cada fecha depende de su peso.
+Cada año parte de **24 unidades**. Usa **Arrastre** para sumar o restar unidades al saldo inicial. El coste de cada fecha depende de su peso.
 
 | Tipo de día | Coste |
 | --- | ---: |

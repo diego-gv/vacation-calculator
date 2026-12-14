@@ -23,6 +23,9 @@
       <circle cx="12" cy="12" r="9"/>
       <path d="M12 7v5l3 2"/>
     </symbol>
+    <symbol id="icon-limit" viewBox="0 0 24 24">
+      <path d="M5 5h14M12 19V9m-4 4 4-4 4 4"/>
+    </symbol>
     <symbol id="icon-pin" viewBox="0 0 24 24">
       <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0z"/>
       <circle cx="12" cy="10" r="2.5"/>
@@ -75,26 +78,44 @@
         </span>
         <select id="region"></select>
       </label>
-      <label class="base-balance">
-        <span>
-          <svg class="ui-icon" aria-hidden="true"><use href="#icon-wallet"></use></svg>
-          Saldo base
-        </span>
-        <input type="text" id="base-balance" readonly>
-      </label>
-      <label class="base-balance">
-        <span>
-          <svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg>
-          Adicionales
-        </span>
-        <input type="number" id="carryover-units" step="0.25" value="0">
-      </label>
-      <div class="date-field">
-        <span id="balance-date-label">
-          <svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
-          Inicio del saldo
-        </span>
-        <button type="button" class="secondary date-trigger" id="balance-start" aria-labelledby="balance-date-label balance-start" aria-controls="date-picker" aria-expanded="false"></button>
+      <div class="balance-controls">
+        <div class="date-field">
+          <span id="balance-date-label">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
+            Inicio del saldo
+          </span>
+          <button type="button" class="secondary date-trigger" id="balance-start" aria-labelledby="balance-date-label balance-start" aria-controls="date-picker" aria-expanded="false"></button>
+        </div>
+        <label class="base-balance">
+          <span>
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-wallet"></use></svg>
+            Saldo base
+          </span>
+          <span class="balance-with-unit">
+            <input type="text" id="base-balance" readonly>
+            <span class="balance-unit">ud.</span>
+          </span>
+        </label>
+        <label class="base-balance">
+          <span>
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg>
+            Arrastre
+          </span>
+          <span class="balance-with-unit">
+            <input type="number" id="carryover-units" step="0.25" value="0">
+            <span class="balance-unit">ud.</span>
+          </span>
+        </label>
+        <label>
+          <span>
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-limit"></use></svg>
+            Arrastre max (±)
+          </span>
+          <span class="balance-with-unit">
+            <input type="text" id="carryover-limit" value="2" size="9" readonly aria-describedby="carryover-rule">
+            <span class="balance-unit">ud.</span>
+          </span>
+        </label>
       </div>
     </section>
     <section class="card">
@@ -151,7 +172,7 @@
           </div>
           <div class="carryover-info">
             <p>Antes de «Inicio del saldo», los días se cargan al año anterior.</p>
-            <div class="legend-row">
+            <div class="legend-row" id="carryover-rule">
               <span><i class="legend-swatch unlimited"></i> Sin límite hasta el 7/1</span>
               <span><i class="legend-swatch max-2"></i> Máx. 2 días del 8/1 al 28/2</span>
             </div>

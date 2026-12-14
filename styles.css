@@ -197,11 +197,16 @@ main {
 .weights-table tr.half-weight .weight-cell { color: #a04000; }
 
 /* ---- Controles ---- */
-.controls {
+.controls, .balance-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
+}
+.balance-controls {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  min-width: 0;
 }
 .controls label, .controls .date-field {
   display: flex;
@@ -280,8 +285,28 @@ main {
 .date-picker-day:disabled, .date-picker-outside { color: #ccc; cursor: default; }
 .date-picker-day:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
 
-.base-balance input { width: 5.5rem; }
-.base-balance input[readonly] { background: #f5f5f5; }
+.balance-with-unit { position: relative; }
+.balance-controls input {
+  display: block;
+  width: 100%;
+  padding-inline-end: 2rem;
+  text-align: right;
+}
+.balance-controls input[type="number"] { appearance: textfield; }
+.balance-controls input[type="number"]::-webkit-inner-spin-button,
+.balance-controls input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.balance-controls .base-balance { width: 6.5rem; }
+.balance-unit {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.controls input[readonly] { background: #f5f5f5; }
 
 /* Formulario de festivos locales */
 .holiday-heading {

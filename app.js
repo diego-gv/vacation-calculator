@@ -28,7 +28,7 @@ const state = {
   customHolidays: [],           // calendario personalizado, por fecha y territorio
   municipalHolidays: [],        // festivos añadidos por fecha y territorio
   customOverrides: {},          // regiones con calendario personalizado, por año
-  carryoverUnits: { "2026": 0, "2027": 0 },              // días arrastrados del año anterior (+/-)
+  carryoverUnits: { "2026": 0, "2027": 0 },              // ajuste del saldo inicial (+/-)
   balanceStarts: { "2026": "2026-03-01", "2027": "2027-03-01" }, // desde aquí solo cuenta el saldo del año
   selections: { "2026": [], "2027": [] }, // fechas ISO por año
 };
@@ -518,9 +518,7 @@ function renderBalanceSummary(chargedDays = selectedDaysWithWeights()) {
   }
   const carryoverUnits = state.carryoverUnits[state.planningYear] ?? 0;
   const initialBalance = BASE_BALANCE + carryoverUnits;
-  // El cargo al año anterior consume como máximo el arrastre positivo.
-  const usedCarryover = Math.min(previousBalanceUsed, Math.max(carryoverUnits, 0));
-  const balanceRemaining = initialBalance - usedCarryover - balanceUsed;
+  const balanceRemaining = initialBalance - balanceUsed;
   const remainingClass = balanceRemaining < 0 ? "negative" : "ok";
 
   // Validaciones del arrastre del año anterior
@@ -738,6 +736,10 @@ function bindHolidayForm(formId, dateControl, nameControl, list, stateKey, limit
 
 bindHolidayForm("municipal-holiday-form", $localHolidayDate, $localHolidayName, $localHolidayList, "municipalHolidays", MAX_MUNICIPAL_HOLIDAYS);
 bindHolidayForm("custom-holiday-form", $customDate, $customName, $customHolidayList, "customHolidays", MAX_CUSTOM_HOLIDAYS);
+
+$carryoverUnits.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowUp" || event.key === "ArrowDown") event.preventDefault();
+});
 
 $carryoverUnits.addEventListener("change", () => {
   state.carryoverUnits[state.planningYear] = parseFloat($carryoverUnits.value) || 0;

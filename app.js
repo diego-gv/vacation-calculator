@@ -585,7 +585,7 @@ function renderSelectedDays(chargedDays) {
     return `<tr class="${weightRowClass(weight, weight === 0)}">
       <td class="badge-cell"><span class="day-badge">${weekdayName(iso)}</span></td>
       <td class="date-cell"><time datetime="${iso}">${date}</time></td>
-      <td class="weight-cell">${fmtNum(weight)} ud</td>
+      <td class="weight-cell">${fmtNum(weight)}</td>
       <td class="remove"><button class="remove-button" type="button" aria-label="Quitar el ${date}" data-iso="${iso}">✕</button></td>
     </tr>`;
   }).join("");

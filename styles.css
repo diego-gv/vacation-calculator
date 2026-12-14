@@ -624,7 +624,9 @@ button.secondary {
 #clear-selection-button { padding: 0.3rem 0.55rem; font-size: 0.8rem; white-space: nowrap; }
 
 /* ---- Lista de días ---- */
+.selected-days-list td { padding: 0.08rem 0.3rem; }
 .selected-days-list td.date-cell { width: auto; }
+.selected-days-list .day-badge { min-width: 2.1rem; height: 1.3rem; }
 .selected-days-list .weight-cell { white-space: nowrap; }
 .selected-days-list .remove { width: 1%; }
 .selected-days-list .remove-button {

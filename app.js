@@ -6,6 +6,7 @@ const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
 const WEEKDAYS = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
 const WEEKDAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const FIRST_YEAR = 2026;
+const PREVIEW_MONTHS = 2;
 const DEFAULT_REGION = "Comunidad de Madrid";
 const BASE_BALANCE = 24;
 const MAX_MUNICIPAL_HOLIDAYS = 2;
@@ -438,7 +439,7 @@ function renderDayCell(iso, dayOfMonth, selected) {
 
   if (iso === TODAY) classes += " today";
 
-  return `<button class="${classes}" data-iso="${iso}" title="${escapeHtml(title)}" ${disabled ? "disabled" : ""}><span class="day-number">${dayOfMonth}</span></button>`;
+  return `<button class="${classes}" data-iso="${iso}" title="${escapeHtml(title)}" ${disabled ? "disabled" : `aria-pressed="${selected}"`}><span class="day-number">${dayOfMonth}</span></button>`;
 }
 
 function renderMonth(monthIndex, planningYear, selected) {
@@ -481,8 +482,9 @@ function renderCalendar() {
   // Enero y febrero del año siguiente se planifican desde el calendario actual
   const nextSelected = new Set(selectedDates(nextYear));
   html += renderPreviewHeading(nextYear);
-  html += renderMonth(0, nextYear, nextSelected);
-  html += renderMonth(1, nextYear, nextSelected);
+  for (let month = 0; month < PREVIEW_MONTHS; month++) {
+    html += renderMonth(month, nextYear, nextSelected);
+  }
 
   $calendar.innerHTML = html;
 }
@@ -744,7 +746,11 @@ $carryoverUnits.addEventListener("change", () => {
 
 function updateCalendarDay(button, selected) {
   const iso = button.dataset.iso;
+  const hadFocus = document.activeElement === button;
   button.outerHTML = renderDayCell(iso, Number(iso.slice(8)), selected);
+  if (hadFocus) {
+    $calendar.querySelector(`[data-iso="${iso}"]`).focus({ preventScroll: true });
+  }
 }
 
 $calendar.addEventListener("click", (e) => {
@@ -792,9 +798,10 @@ document.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("clear-selection-button").addEventListener("click", () => {
-  // Limpia los años visibles: el actual y el siguiente (meses extra)
+  const nextYear = Number(state.planningYear) + 1;
+  const firstHiddenDate = toISO(nextYear, PREVIEW_MONTHS, 1);
   state.selections[state.planningYear] = [];
-  state.selections[String(Number(state.planningYear) + 1)] = [];
+  state.selections[nextYear] = selectedDates(nextYear).filter((iso) => iso >= firstHiddenDate);
   saveChange();
   renderCalendar();
   renderSelection();

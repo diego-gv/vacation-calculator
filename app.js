@@ -78,7 +78,10 @@ function uiIcon(name) {
 }
 
 function lastAvailableYear() {
-  return Math.max(FIRST_YEAR, new Date().getFullYear());
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const planningYear = today.getMonth() >= 9 ? currentYear + 1 : currentYear;
+  return Math.max(FIRST_YEAR, planningYear);
 }
 
 function isAvailableYear(year) {
@@ -146,7 +149,8 @@ function loadState() {
   } catch { /* estado por defecto */ }
   if (!REGIONS.includes(state.region)) state.region = DEFAULT_REGION;
   const savedYear = typeof state.planningYear === "string" ? Number(state.planningYear) : NaN;
-  state.planningYear = String(isAvailableYear(savedYear) ? savedYear : lastAvailableYear());
+  const currentYear = Math.max(FIRST_YEAR, new Date().getFullYear());
+  state.planningYear = String(isAvailableYear(savedYear) ? savedYear : currentYear);
 }
 
 function saveChange() {

@@ -31,7 +31,7 @@ Cada año parte de **24 unidades**. Usa **Arrastre** para sumar o restar unidade
 
 **Inicio del saldo** puede fijarse entre el 1 de enero y el 1 de marzo, que es la fecha predeterminada. Los días escogidos antes de esa fecha se cargan al año anterior. La regla de arrastre permite usar ese saldo hasta el 7 de enero sin un máximo de días y avisa si eliges más de dos días con ese cargo entre el 8 de enero y el 28 de febrero, ambos incluidos.
 
-El selector ofrece los años desde 2026 hasta el actual. Cada calendario muestra también enero y febrero del año siguiente para que puedas planificar con antelación. El resumen y la lista **Días escogidos** reúnen los días que se descuentan del saldo del año seleccionado, aunque se disfruten en el siguiente.
+El selector ofrece los años desde 2026 hasta el actual. A partir del 1 de octubre, también permite seleccionar el año siguiente. Cada calendario muestra enero y febrero del año posterior para planificar los días con cargo al saldo seleccionado. El resumen y la lista **Días escogidos** reúnen los días que se descuentan de ese saldo, aunque se disfruten en el siguiente año.
 
 ## Qué festivos incluye
 

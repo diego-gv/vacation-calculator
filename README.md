@@ -9,8 +9,8 @@ Compara tus festivos con los del calendario de referencia y calcula tu saldo. Us
 Abre [`index.html`](index.html) en tu navegador desde una copia local del repositorio. La aplicación funciona con HTML, CSS y JavaScript, sin instalación ni servidor.
 
 1. **Configura el calendario de referencia.** Elige el año y la comunidad o ciudad autónoma del calendario de tu empresa. En **Festivos locales**, añade hasta dos festivos municipales.
-2. **Configura tu calendario personal si es distinto.** En **Festivos personalizados**, importa los festivos autonómicos de otra comunidad o añade las fechas a mano, hasta un máximo de seis. Puedes completar la importación con fechas municipales. Cada importación reemplaza la lista personalizada.
-3. **Compara y elige tus días.** La lista empareja los festivos por cercanía y señala cuáles faltan por cubrir o sobran. Activa **Usar mis festivos** para aplicar tu lista en lugar de los festivos autonómicos y municipales de referencia. Los festivos nacionales se mantienen. Marca los días que quieras y revisa el saldo y el desglose por peso en **Resumen**.
+2. **Configura tu calendario personal si es distinto.** Activa **Usar mis festivos** para abrir el formulario. Importa los festivos autonómicos de otra comunidad o añade fechas a mano, hasta un máximo de seis. Puedes completar la importación con fechas municipales. Cada importación reemplaza la lista personalizada.
+3. **Compara y elige tus días.** La lista empareja los festivos por cercanía y señala cuáles faltan por cubrir o sobran. Con **Usar mis festivos** activo se aplican los personalizados junto a los nacionales. Marca los días que quieras y revisa el saldo y el desglose por peso en **Resumen**.
 
 La lista personalizada y la opción **Usar mis festivos** se conservan al cambiar la comunidad de referencia del mismo año.
 

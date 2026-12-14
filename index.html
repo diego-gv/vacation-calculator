@@ -19,6 +19,9 @@
       <circle cx="12" cy="12" r="9"/>
       <path d="M8 12h8m-4-4v8"/>
     </symbol>
+    <symbol id="icon-import" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+    </symbol>
     <symbol id="icon-clock" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9"/>
       <path d="M12 7v5l3 2"/>
@@ -138,27 +141,28 @@
         <div class="holiday-heading">
           <h3 id="custom-holidays-heading">Festivos personalizados</h3>
           <label class="local-holidays-option">
-            <input type="checkbox" id="custom-regional" role="switch">
+            <input type="checkbox" id="custom-regional" role="switch" aria-controls="custom-holiday-editor">
             <span class="local-holidays-switch" aria-hidden="true"></span>
             Usar mis festivos
           </label>
         </div>
-        <p>Importa festivos autonómicos o añade fechas a mano, hasta seis en total. Cada importación reemplaza la lista completa.</p>
-        <form class="holiday-form" id="custom-holiday-form">
-          <div class="date-field">
-            <button type="button" class="secondary date-trigger" id="custom-holiday-date" aria-labelledby="custom-holidays-heading custom-holiday-date" aria-describedby="custom-holiday-error" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
+        <div id="custom-holiday-editor" hidden>
+          <p>Importa festivos autonómicos o añade fechas a mano, hasta seis en total. Cada importación reemplaza la lista completa.</p>
+          <form class="holiday-form" id="custom-holiday-form">
+            <div class="date-field">
+              <button type="button" class="secondary date-trigger" id="custom-holiday-date" aria-labelledby="custom-holidays-heading custom-holiday-date" aria-describedby="custom-holiday-error" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
+            </div>
+            <input type="text" id="custom-holiday-name" placeholder="Nombre del festivo" aria-label="Nombre del festivo personalizado">
+            <button id="add-custom-holiday" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg> Añadir</button>
+            <p id="custom-holiday-error" class="holiday-form-error" role="alert"></p>
+          </form>
+          <div class="holiday-form-actions">
+            <select id="local-region-source" aria-label="Comunidad de la que importar festivos"></select>
+            <button id="import-custom-holidays" type="button" class="secondary" aria-label="Importar festivos" title="Importar festivos" disabled><svg class="ui-icon" aria-hidden="true"><use href="#icon-import"></use></svg></button>
           </div>
-          <input type="text" id="custom-holiday-name" placeholder="Nombre del festivo" aria-label="Nombre del festivo personalizado">
-          <button id="add-custom-holiday" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-add"></use></svg> Añadir</button>
-          <p id="custom-holiday-error" class="holiday-form-error" role="alert"></p>
-        </form>
-        <div class="holiday-form-actions">
-          <select id="local-region-source" aria-label="Comunidad de la que importar festivos"></select>
-          <button id="import-custom-holidays" type="button" class="secondary" disabled>Importar festivos</button>
-          <button id="clear-custom-holidays" type="button" class="secondary" disabled>Vaciar lista personalizada</button>
+          <ul id="custom-holidays-list" class="local-holiday-list"></ul>
+          <output id="local-holiday-coverage" class="local-holiday-coverage" role="status"></output>
         </div>
-        <ul id="custom-holidays-list" class="local-holiday-list"></ul>
-        <output id="local-holiday-coverage" class="local-holiday-coverage" role="status"></output>
       </section>
     </section>
 
@@ -248,7 +252,7 @@
         </li>
         <li>
           <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg> Tu calendario local</h3>
-          <p>En <strong>Festivos personalizados</strong>, importa o añade los festivos regionales y completa la lista con los municipales. Activa <strong>Usar mis festivos</strong> y marca tus días.</p>
+          <p>Activa <strong>Usar mis festivos</strong>, importa o añade los festivos autonómicos y completa la lista con los municipales. Después, marca tus días.</p>
         </li>
         <li>
           <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-review"></use></svg> Revisa y comunica</h3>

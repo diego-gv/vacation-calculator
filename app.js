@@ -258,7 +258,7 @@ function applyChange(stateData, change) {
       const holidayEntries = recoverHolidays(recordValue, true).filter((holidayEntry) =>
         holidayEntry.iso.startsWith(`${planningYear}-`),
       );
-      if (holidayEntries.length !== recordValue.length || holidayEntries.length > MAX_CUSTOM_HOLIDAYS) return false;
+      if (!holidayEntries.length || holidayEntries.length !== recordValue.length || holidayEntries.length > MAX_CUSTOM_HOLIDAYS) return false;
       stateData.customHolidays = stateData.customHolidays
         .filter((holidayEntry) => !holidayEntry.iso.startsWith(`${planningYear}-`))
         .concat(holidayEntries);
@@ -427,7 +427,7 @@ const $customDate = document.getElementById("custom-holiday-date");
 const $customName = document.getElementById("custom-holiday-name");
 const $localRegionSource = document.getElementById("local-region-source");
 const $importCustomHolidays = document.getElementById("import-custom-holidays");
-const $clearCustomHolidays = document.getElementById("clear-custom-holidays");
+const $customHolidayEditor = document.getElementById("custom-holiday-editor");
 const $customRegional = document.getElementById("custom-regional");
 const $customHolidayList = document.getElementById("custom-holidays-list");
 const $localHolidayList = document.getElementById("local-holiday-list");
@@ -507,6 +507,7 @@ function renderControls() {
   setDateControl($balanceStartDate, balanceStart(state.planningYear));
   const customCalendar = usesCustomHolidays(state.planningYear);
   $customRegional.checked = customCalendar;
+  $customHolidayEditor.hidden = !customCalendar;
   const cal = CALENDARS[state.planningYear];
   const source = cal?.regions[state.region] && cal.source;
   const officialScope = customCalendar ? "Festivos nacionales" : "Festivos nacionales y regionales";
@@ -626,7 +627,6 @@ function renderCustomHolidays() {
   const sortedHolidays = state.customHolidays
     .filter(isHolidayInCurrentYear)
     .sort((a, b) => a.iso.localeCompare(b.iso));
-  $clearCustomHolidays.disabled = sortedHolidays.length === 0;
 
   const official = CALENDARS[state.planningYear]?.regions[state.region];
   const isNationalDate = (iso) => official ? official[iso]?.type === "national" : Boolean(FIXED_NATIONAL_HOLIDAYS[iso.slice(5)]);
@@ -1099,20 +1099,9 @@ $importCustomHolidays.addEventListener("click", () => {
       !window.confirm(`¿Reemplazar la lista de festivos personalizados de ${planningYear}?`)) return;
   const imported = entries
     .map(([iso, holiday]) => ({ iso, holidayName: holiday.name, fixed: true }));
-  replaceCustomHolidays(imported);
-});
-
-$clearCustomHolidays.addEventListener("click", () => {
-  if (!state.customHolidays.some(isHolidayInCurrentYear) ||
-      !window.confirm(`¿Vaciar la lista de festivos personalizados de ${state.planningYear}?`)) return;
-  replaceCustomHolidays([]);
-  $customDate.focus();
-});
-
-function replaceCustomHolidays(holidays) {
   setHolidayError($customDate);
-  saveChange({ kind: "import", planningYear: state.planningYear, recordValue: holidays });
-}
+  saveChange({ kind: "import", planningYear, recordValue: imported });
+});
 
 function setHolidayError(dateControl, message = "", invalidDate = false) {
   const feedback = document.getElementById(dateControl.getAttribute("aria-describedby"));

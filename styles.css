@@ -486,25 +486,39 @@ button.secondary {
 .legend-swatch.selected { background: var(--color-orange); }
 
 #calendar {
+  --month-min-width: 160px;
+  --month-max-width: 11.25rem;
   display: grid;
-  /* Siete celdas de 24 px más sus separaciones, con un máximo de cuatro meses. */
   grid-template-columns: repeat(
     auto-fit,
-    minmax(min(100%, max(180px, calc((100% - 3.3rem) / 4))), 1fr)
+    minmax(min(100%, max(var(--month-min-width), calc((100% - 3.3rem) / 4))), 1fr)
   );
-  gap: 1.1rem;
+  gap: 0.75rem 1.1rem;
+}
+
+@media (max-width: 46rem), (pointer: coarse) {
+  #calendar {
+    --month-min-width: 180px;
+    --month-max-width: 12rem;
+    row-gap: 0.9rem;
+  }
 }
 
 .calendar-year {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   text-align: center;
 }
 
+.month {
+  width: min(100%, var(--month-max-width));
+  justify-self: center;
+}
+
 .month h4 {
-  margin: 0 0 0.45rem;
-  font-size: 0.95rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
   text-align: center;
   font-weight: 600;
 }
@@ -521,6 +535,7 @@ button.secondary {
   text-align: center;
   padding: 2px 0 4px;
 }
+.month .weekday-header { padding: 1px 0 3px; }
 
 .calendar-day {
   aspect-ratio: 1;
@@ -532,7 +547,7 @@ button.secondary {
   justify-content: center;
   cursor: pointer;
   color: var(--color-text);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 .calendar-day:disabled { cursor: default; }
 .calendar-day:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }

@@ -43,6 +43,8 @@ El selector ofrece los años desde 2026 hasta el actual. A partir del 1 de octub
 
 El repositorio incluye los calendarios de 2026 y 2027 para las 17 comunidades y las dos ciudades autónomas. Si falta el calendario de un año, la aplicación lo marca como provisional y aplica las fechas nacionales fijas de referencia junto con los festivos que hayas añadido. [BOE 2026](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667) · [BOE 2027](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254)
 
+Los calendarios precargados tienen alcance autonómico. Para los festivos insulares de Canarias y las sustituciones de Arán, consulta las notas de la resolución de tu año y ajusta tu calendario personalizado según corresponda.
+
 ## Mantener el proyecto
 
 | Archivo | Contenido |

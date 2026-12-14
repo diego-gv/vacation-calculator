@@ -411,8 +411,9 @@ function renderDayCell(iso, dayOfMonth, selected) {
   const holiday = holidayForDate(iso, customCalendar);
   const weekday = parseISO(iso).getDay();
   const weekend = isWeekend(weekday);
-  const disabled = holiday || weekend;
-  const weight = disabled ? 0 : workingDayWeight(iso, weekday);
+  const canRequest = !holiday && !weekend;
+  const disabled = !canRequest && !selected;
+  const weight = canRequest ? workingDayWeight(iso, weekday) : 0;
 
   let classes = "calendar-day";
   let title = "";
@@ -604,7 +605,7 @@ function renderSelectedDays(chargedDays) {
     return `<tr class="${weightRowClass(weight, weight === 0)}">
       <td class="badge-cell"><span class="day-badge">${weekdayName(iso)}</span></td>
       <td class="date-cell"><time datetime="${iso}">${date}</time></td>
-      <td class="weight-cell">${fmtNum(weight)}</td>
+      <td class="weight-cell">${fmtNum(weight)}${weight === 0 ? " · No laborable" : ""}</td>
       <td class="remove"><button class="remove-button" type="button" aria-label="Quitar el ${date}" data-iso="${iso}">✕</button></td>
     </tr>`;
   }).join("");
@@ -875,7 +876,7 @@ function updateCalendarDay(button, selected) {
 }
 
 $calendar.addEventListener("click", (e) => {
-  const btn = e.target.closest("button.bookable");
+  const btn = e.target.closest("button[data-iso]:enabled");
   const iso = btn?.dataset?.iso;
   if (!iso) return;
   // La selección pertenece al año del día (los meses extra del año siguiente

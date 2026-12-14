@@ -62,12 +62,20 @@
   </svg>
   <main>
     <header class="page-header">
-      <h1 id="page-title"><span aria-hidden="true">🏖️</span> Calculadora de Vacaciones</h1>
-      <p class="sub">Calculadora por sistema de puntos/pesos</p>
+      <div class="page-header-title">
+        <h1 id="page-title"><span aria-hidden="true">🏖️</span> Calculadora de Vacaciones</h1>
+        <div id="storage-recovery-warning" class="note warning" role="status" hidden>
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-warning"></use></svg>
+          <span>Se descartaron algunos datos guardados.</span>
+        </div>
+      </div>
+      <div class="page-description">
+        <p>Esta calculadora ayuda a <strong>planificar las vacaciones</strong> cuando el calendario laboral de la empresa y el de la localidad desde la que se trabaja tienen festivos distintos. Está pensada para quienes teletrabajan, forman parte de equipos repartidos entre varias localidades o trabajan temporalmente en otra ciudad.</p>
+        <p>La herramienta <strong>compara ambos calendarios</strong>, <strong>calcula el saldo</strong> que consumen los días de vacaciones elegidos y resume en qué fechas se disfrutaría de un festivo y en cuáles se trabajaría. Así resulta más fácil <strong>acordar y comunicar los cambios</strong> cuando el sistema habitual de vacaciones no permite registrarlos.</p>
+      </div>
     </header>
 
     <div id="storage-warning" role="status" class="note warning"></div>
-    <div id="storage-recovery-warning" role="status" class="note warning"></div>
 
     <section class="card controls">
       <label>

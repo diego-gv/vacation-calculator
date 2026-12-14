@@ -25,15 +25,25 @@ main {
   padding: 1.5rem 1rem 3rem;
 }
 
-.page-header {
+.page-header { margin-bottom: 1.5rem; }
+.page-header-title {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.45rem;
-  margin-bottom: 1.5rem;
+  align-items: center;
+  gap: 0.35rem 1rem;
 }
-.page-header h1, .page-header .sub { margin: 0; }
-.page-header .sub { color: var(--color-gray); }
+.page-header h1 { margin: 0; }
+.page-header-title .warning:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0 auto;
+  text-align: right;
+}
+.page-header-title .warning .ui-icon { flex: none; }
+.page-description { margin-top: 1.125rem; line-height: 1.55; }
+.page-description p { margin: 0; }
+.page-description p + p { margin-top: 0.6rem; }
 
 .card {
   background: #fff;
@@ -435,7 +445,7 @@ button.secondary {
 
 .note { color: var(--color-gray); font-size: 0.85rem; margin: -0.5rem 0 1rem; }
 .note.warning { color: #a04000; font-weight: 600; }
-#storage-warning:empty, #storage-recovery-warning:empty { display: none; }
+#storage-warning:empty { display: none; }
 
 /* ---- Distribución: calendario a la izquierda, resumen y lista a la derecha ---- */
 .layout {

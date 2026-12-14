@@ -323,8 +323,7 @@ function loadState() {
   if (stored) {
     Object.assign(state, stored.stateData);
     if (stored.discarded) {
-      document.getElementById("storage-recovery-warning").textContent =
-        "Se han recuperado los datos válidos. Algunos registros guardados se han descartado.";
+      document.getElementById("storage-recovery-warning").hidden = false;
     }
   }
   const savedYear = Number(state.planningYear);

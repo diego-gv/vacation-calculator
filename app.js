@@ -905,10 +905,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("clear-selection-button").addEventListener("click", () => {
-  const nextYear = Number(state.planningYear) + 1;
-  const firstHiddenDate = toISO(nextYear, PREVIEW_MONTHS, 1);
-  state.selections[state.planningYear] = [];
-  state.selections[nextYear] = selectedDates(nextYear).filter((iso) => iso >= firstHiddenDate);
+  const year = Number(state.planningYear);
+  const charged = new Set(daysChargedTo(year));
+  for (const selectionYear of [year, year + 1]) {
+    state.selections[selectionYear] = selectedDates(selectionYear).filter((iso) => !charged.has(iso));
+  }
   saveChange();
   renderCalendar();
   renderSelection();

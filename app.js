@@ -32,6 +32,7 @@ function createState() {
     customOverrides: {}, // calendario personalizado activo por año
     carryoverUnits: {},
     balanceStarts: {},
+    dayWeights: {},
     selections: {}, // fechas ISO por año
   };
 }
@@ -147,7 +148,7 @@ function dateWeight(iso) {
 function workingDayWeight(iso, weekday) {
   const month = iso.slice(5, 7);
   const hasReducedWeight = weekday === 5 || month === "07" || month === "08";
-  return SPECIAL_WEIGHTS[iso.slice(5)] ?? (hasReducedWeight ? FRIDAY_WEIGHT : 1);
+  return state.dayWeights[iso] ?? SPECIAL_WEIGHTS[iso.slice(5)] ?? (hasReducedWeight ? FRIDAY_WEIGHT : 1);
 }
 
 // ---- Persistencia ----
@@ -171,6 +172,10 @@ function isStoredDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !isStoredYear(value.slice(0, 4))) return false;
   const date = new Date(value);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function isValidDayWeight(weight) {
+  return Number.isFinite(weight) && weight >= 0 && weight <= 1 && Number(weight.toFixed(3)) === weight;
 }
 
 function filterUnique(values, isValid) {
@@ -218,6 +223,11 @@ function applyChange(stateData, change) {
       if (!isStoredYear(planningYear) || typeof recordValue !== "boolean") return false;
       if (recordValue) stateData.customOverrides[planningYear] = true;
       else delete stateData.customOverrides[planningYear];
+      break;
+    case "dayWeight":
+      if (!isStoredDate(iso) || (recordValue !== false && !isValidDayWeight(recordValue))) return false;
+      if (recordValue === false) delete stateData.dayWeights[iso];
+      else stateData.dayWeights[iso] = recordValue;
       break;
     case "days": {
       const validDates = filterUnique(change.dateList, isStoredDate);
@@ -279,7 +289,8 @@ function changeKey({ kind, planningYear, region, holidayList, iso }) {
     case "balanceStarts":
     case "carryoverUnits": return [kind, planningYear];
     case "customOverrides": return [kind, planningYear];
-    case "day": return [kind, iso];
+    case "day":
+    case "dayWeight": return [kind, iso];
     case "holiday": return holidayList === "customHolidays" ? [kind, holidayList, iso] : [kind, holidayList, region, iso];
     default: return null;
   }
@@ -439,6 +450,10 @@ const $balanceSummary = document.getElementById("balance-summary");
 const $weightBreakdown = document.getElementById("weight-breakdown");
 const $weightBreakdownRows = document.getElementById("weight-breakdown-rows");
 const $selectedDaysList = document.getElementById("selected-days-list");
+const $dayWeightDate = document.getElementById("day-weight-date");
+const $dayWeightValue = document.getElementById("day-weight-value");
+const $dayWeightError = document.getElementById("day-weight-error");
+const $dayWeightsList = document.getElementById("day-weights-list");
 const $holidayNotices = document.getElementById("holiday-notices");
 const $holidayNoticeDetails = document.getElementById("holiday-notice-details");
 const $holidayConsiderations = document.getElementById("holiday-considerations");
@@ -531,6 +546,11 @@ function renderDatePicker() {
   for (let month = 0; month <= lastMonth; month++) {
     html += renderDatePickerMonth(year, month);
   }
+  if (datePickerTrigger === $dayWeightDate) {
+    for (let month = 0; month < PREVIEW_MONTHS; month++) {
+      html += renderDatePickerMonth(Number(year) + 1, month);
+    }
+  }
   $datePickerDays.innerHTML = html;
   const activeDay = $datePickerDays.querySelector('button[aria-pressed="true"]:enabled')
     || $datePickerDays.querySelector("button:enabled");
@@ -541,7 +561,8 @@ function renderDatePicker() {
 function renderDatePickerMonth(year, month) {
   const { firstOutsideDay, previousLastDay, lastDay, trailingDays } = monthGrid(year, month);
 
-  let html = `<section class="date-picker-month"><h4>${MONTHS[month]}</h4><div class="grid">`;
+  const heading = String(year) === state.planningYear ? MONTHS[month] : `${MONTHS[month]} ${year}`;
+  let html = `<section class="date-picker-month"><h4>${heading}</h4><div class="grid">`;
   html += WEEKDAYS.map((day) => `<span class="weekday-header" aria-hidden="true">${day}</span>`).join("");
   for (let day = firstOutsideDay; day <= previousLastDay; day++) {
     html += `<span class="date-picker-outside" aria-hidden="true">${day}</span>`;
@@ -808,6 +829,11 @@ function selectedDates(year) {
   return state.selections[year] || [];
 }
 
+function isVisibleCalendarDate(iso) {
+  const nextYear = Number(state.planningYear) + 1;
+  return isStoredDate(iso) && iso >= `${state.planningYear}-01-01` && iso < toISO(nextYear, PREVIEW_MONTHS, 1);
+}
+
 function daysChargedTo(year) {
   const nextYear = Number(year) + 1;
   const start = balanceStart(year);
@@ -825,11 +851,12 @@ function renderBalanceSummary(chargedDays = selectedDaysWithWeights()) {
   const previousBalanceUsed = selectedDates(state.planningYear).filter((iso) => iso < startDate)
     .reduce((acc, iso) => acc + dateWeight(iso), 0);
   const countsByWeight = new Map();
-  let balanceUsed = 0;
+  let thousandthsUsed = 0;
   for (const { weight } of chargedDays) {
-    balanceUsed += weight;
+    thousandthsUsed += Math.round(weight * 1000);
     countsByWeight.set(weight, (countsByWeight.get(weight) ?? 0) + 1);
   }
+  const balanceUsed = thousandthsUsed / 1000;
   const carryoverUnits = state.carryoverUnits[state.planningYear] ?? 0;
   const initialBalance = BASE_BALANCE + carryoverUnits;
   const balanceRemaining = initialBalance - balanceUsed;
@@ -880,13 +907,33 @@ function renderSelectedDays(chargedDays) {
   chargedDays.sort((a, b) => a.iso.localeCompare(b.iso));
   $selectedDaysList.innerHTML = chargedDays.map(({ iso, weight }) => {
     const date = formatDate(iso);
-    return `<tr class="${weightRowClass(weight, weight === 0)}">
+    const nonWorking = weight === 0 && !isBookable(iso);
+    return `<tr class="${weightRowClass(weight, nonWorking)}">
       <td class="badge-cell"><span class="day-badge">${weekdayName(iso)}</span></td>
       <td class="date-cell"><time datetime="${iso}">${date}</time></td>
-      <td class="weight-cell">${fmtNum(weight)}${weight === 0 ? " · No laborable" : ""}</td>
+      <td class="weight-cell">${fmtNum(weight)}${nonWorking ? " · No laborable" : ""}</td>
       <td class="remove"><button class="remove-button" type="button" aria-label="Quitar el ${date}" data-iso="${iso}">✕</button></td>
     </tr>`;
   }).join("");
+}
+
+function renderDayWeights() {
+  const dates = Object.keys(state.dayWeights).filter(isVisibleCalendarDate).sort();
+  $dayWeightsList.innerHTML = dates.map((iso) => {
+    const date = formatDate(iso);
+    const weight = state.dayWeights[iso];
+    const formattedWeight = fmtNum(weight);
+    const bookable = isBookable(iso);
+    const weightCell = bookable
+      ? `<button type="button" class="edit-day-weight" data-edit-weight="${iso}" aria-label="Editar peso del ${date}: ${formattedWeight}">${formattedWeight}</button>`
+      : `${formattedWeight} · No laborable`;
+    return `<tr class="${weightRowClass(weight, !bookable)}">
+      <td class="badge-cell"><span class="day-badge">${weekdayName(iso)}</span></td>
+      <td class="date-cell"><time datetime="${iso}">${date}</time></td>
+      <td class="weight-cell">${weightCell}</td>
+      <td class="remove"><button type="button" class="remove-button" data-iso="${iso}" aria-label="Quitar el peso personalizado del ${date}">✕</button></td>
+    </tr>`;
+  }).join("") || '<tr><td class="empty-state" colspan="4">Todavía no hay pesos personalizados.</td></tr>';
 }
 
 function holidayNoticeRows(dates) {
@@ -981,6 +1028,7 @@ function renderAll() {
   renderControls();
   renderCalendar();
   renderSelection();
+  renderDayWeights();
   renderMunicipalHolidays();
   renderCustomHolidays();
 }
@@ -1036,6 +1084,7 @@ $planningYear.addEventListener("change", () => {
   }
   const planningYear = $planningYear.value;
   resetHolidayDrafts();
+  resetDayWeightForm();
   saveChange({ kind: "planningYear", planningYear });
 });
 
@@ -1055,6 +1104,8 @@ $datePickerDays.addEventListener("click", (event) => {
   closeDatePicker(true);
   if (control === $balanceStartDate) {
     saveChange({ kind: "balanceStarts", planningYear: state.planningYear, iso });
+  } else if (control === $dayWeightDate) {
+    fillDayWeightForm(iso);
   } else {
     setHolidayError(control);
   }
@@ -1102,6 +1153,65 @@ $importCustomHolidays.addEventListener("click", () => {
     .map(([iso, holiday]) => ({ iso, holidayName: holiday.name, fixed: true }));
   setHolidayError($customDate);
   saveChange({ kind: "import", planningYear, recordValue: imported });
+});
+
+function fillDayWeightForm(iso) {
+  setDateControl($dayWeightDate, iso);
+  $dayWeightValue.value = state.dayWeights[iso] ?? (isBookable(iso) ? dateWeight(iso) : "");
+  $dayWeightError.textContent = "";
+  $dayWeightDate.removeAttribute("aria-invalid");
+  $dayWeightValue.removeAttribute("aria-invalid");
+  $dayWeightValue.focus();
+}
+
+function resetDayWeightForm() {
+  setDateControl($dayWeightDate, "");
+  $dayWeightValue.value = "";
+  $dayWeightError.textContent = "";
+  $dayWeightDate.removeAttribute("aria-invalid");
+  $dayWeightValue.removeAttribute("aria-invalid");
+}
+
+$dayWeightDate.addEventListener("click", () => openDatePicker($dayWeightDate));
+
+document.getElementById("day-weight-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const iso = $dayWeightDate.value;
+  if (!isVisibleCalendarDate(iso) || !isBookable(iso)) {
+    $dayWeightError.textContent = "Elige un día laborable del calendario.";
+    $dayWeightDate.setAttribute("aria-invalid", "true");
+    $dayWeightDate.focus();
+    return;
+  }
+  const weight = $dayWeightValue.valueAsNumber;
+  if (!isValidDayWeight(weight)) {
+    $dayWeightError.textContent = "Introduce un peso entre 0 y 1 con hasta tres decimales.";
+    $dayWeightValue.setAttribute("aria-invalid", "true");
+    $dayWeightValue.focus();
+    return;
+  }
+  if (saveChange({ kind: "dayWeight", iso, recordValue: weight })) {
+    resetDayWeightForm();
+    $dayWeightsList.querySelector(`[data-edit-weight="${iso}"]`)?.focus();
+  }
+});
+
+$dayWeightsList.addEventListener("click", (event) => {
+  const edit = event.target.closest("button[data-edit-weight]");
+  if (edit) {
+    fillDayWeightForm(edit.dataset.editWeight);
+    return;
+  }
+  const remove = event.target.closest("button.remove-button[data-iso]");
+  if (!remove) return;
+  const { iso } = remove.dataset;
+  const row = remove.closest("tr");
+  const neighbor = row.nextElementSibling || row.previousElementSibling;
+  const nextIso = neighbor?.querySelector(".remove-button")?.dataset.iso;
+  saveChange({ kind: "dayWeight", iso, recordValue: false });
+  if ($dayWeightDate.value === iso) resetDayWeightForm();
+  const nextRemove = nextIso && $dayWeightsList.querySelector(`[data-iso="${nextIso}"]`);
+  (nextRemove || $dayWeightDate).focus();
 });
 
 function setHolidayError(dateControl, message = "", invalidDate = false) {

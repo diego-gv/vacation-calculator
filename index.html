@@ -19,6 +19,9 @@
       <circle cx="12" cy="12" r="9"/>
       <path d="M8 12h8m-4-4v8"/>
     </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6"/>
+    </symbol>
     <symbol id="icon-import" viewBox="0 0 24 24">
       <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
     </symbol>
@@ -229,6 +232,28 @@
           </div>
           <table class="weights-table selected-days-list" aria-labelledby="selected-days-heading">
             <tbody id="selected-days-list"></tbody>
+          </table>
+        </section>
+
+        <section class="card" aria-labelledby="day-weights-heading">
+          <h2 id="day-weights-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Pesos personalizados</h2>
+          <form id="day-weight-form" class="day-weight-form" novalidate>
+            <div class="date-field">
+              <span id="day-weight-date-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Fecha</span>
+              <button id="day-weight-date" type="button" class="secondary date-trigger" aria-labelledby="day-weight-date-label day-weight-date" aria-describedby="day-weight-error" aria-controls="date-picker" aria-expanded="false">dd/mm/aaaa</button>
+            </div>
+            <label>
+              <span><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Peso</span>
+              <span class="balance-with-unit">
+                <input id="day-weight-value" type="number" min="0" max="1" step="0.001" required aria-describedby="day-weight-error">
+                <span class="balance-unit">ud.</span>
+              </span>
+            </label>
+            <button type="submit" aria-label="Guardar peso" title="Guardar peso"><svg class="ui-icon" aria-hidden="true"><use href="#icon-check"></use></svg></button>
+            <p id="day-weight-error" role="alert"></p>
+          </form>
+          <table class="weights-table selected-days-list" aria-labelledby="day-weights-heading">
+            <tbody id="day-weights-list"></tbody>
           </table>
         </section>
       </aside>

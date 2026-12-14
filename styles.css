@@ -213,7 +213,8 @@ main {
   margin-inline-start: auto;
   min-width: 0;
 }
-.controls label, .controls .date-field {
+.controls label, .controls .date-field,
+.day-weight-form label, .day-weight-form .date-field {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -291,15 +292,15 @@ main {
 .date-picker-day:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
 
 .balance-with-unit { position: relative; }
-.balance-controls input {
+.balance-with-unit input {
   display: block;
   width: 100%;
   padding-inline-end: 2rem;
   text-align: right;
 }
-.balance-controls input[type="number"] { appearance: textfield; }
-.balance-controls input[type="number"]::-webkit-inner-spin-button,
-.balance-controls input[type="number"]::-webkit-outer-spin-button {
+.balance-with-unit input[type="number"] { appearance: textfield; }
+.balance-with-unit input[type="number"]::-webkit-inner-spin-button,
+.balance-with-unit input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
@@ -660,6 +661,27 @@ button.secondary {
   padding: 0 0.25rem;
 }
 .empty-state { color: var(--color-gray); font-style: italic; }
+
+.day-weight-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 6.5rem) auto;
+  align-items: end;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.day-weight-form .date-trigger { width: 100%; min-width: 0; }
+.day-weight-form > button { padding-inline: 0.65rem; }
+.day-weight-form p { grid-column: 1 / -1; margin: 0; color: var(--color-red); }
+.day-weight-form p:empty { display: none; }
+.edit-day-weight {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 0.15rem 0.2rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
 
 .holiday-notices {
   margin-top: 1.25rem;

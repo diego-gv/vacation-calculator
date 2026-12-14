@@ -433,6 +433,7 @@ button.secondary {
 
 .note { color: var(--color-gray); font-size: 0.85rem; margin: -0.5rem 0 1rem; }
 .note.warning { color: #a04000; font-weight: 600; }
+#storage-warning:empty { display: none; }
 
 /* ---- Distribución: calendario a la izquierda, resumen y lista a la derecha ---- */
 .layout {

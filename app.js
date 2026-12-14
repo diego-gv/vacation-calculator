@@ -21,16 +21,20 @@ const HOLIDAY_TYPES = {
 const STORAGE_KEY = "vacation-calculator";
 
 // ---- Estado ----
-const state = {
-  planningYear: String(FIRST_YEAR),
-  region: DEFAULT_REGION,
-  customHolidays: [],           // calendario personalizado, por fecha y territorio
-  municipalHolidays: [],        // festivos añadidos por fecha y territorio
-  customOverrides: {},          // regiones con calendario personalizado, por año
-  carryoverUnits: { "2026": 0, "2027": 0 },              // ajuste del saldo inicial (+/-)
-  balanceStarts: { "2026": "2026-03-01", "2027": "2027-03-01" }, // desde aquí solo cuenta el saldo del año
-  selections: { "2026": [], "2027": [] }, // fechas ISO por año
-};
+function createState() {
+  return {
+    planningYear: String(FIRST_YEAR),
+    region: DEFAULT_REGION,
+    customHolidays: [],
+    municipalHolidays: [],
+    customOverrides: {}, // regiones con calendario personalizado, por año
+    carryoverUnits: {},
+    balanceStarts: {},
+    selections: {}, // fechas ISO por año
+  };
+}
+
+const state = createState();
 
 // ---- Utilidades ----
 function parseISO(iso) {
@@ -139,21 +143,112 @@ function workingDayWeight(iso, weekday) {
 }
 
 // ---- Persistencia ----
-function loadState() {
+let storageAvailable = true;
+
+function showStorageWarning() {
+  storageAvailable = false;
+  document.getElementById("storage-warning").textContent =
+    "No se puede guardar en este navegador. Los cambios se mantienen en esta pestaña hasta que la cierres o recargues.";
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isStoredYear(value) {
+  return typeof value === "string" && /^\d{4}$/.test(value) && Number(value) >= FIRST_YEAR;
+}
+
+function isStoredDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !isStoredYear(value.slice(0, 4))) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function filterUnique(values, isValid) {
+  return Array.isArray(values) ? [...new Set(values.filter(isValid))] : [];
+}
+
+function recoverHolidays(values, isCustom) {
+  if (!Array.isArray(values)) return [];
+  const validRecords = new Map();
+  for (const holidayEntry of values) {
+    if (!isRecord(holidayEntry)) continue;
+    const { iso, region, holidayName, fixed } = holidayEntry;
+    if (!isStoredDate(iso) || !REGIONS.includes(region) || typeof holidayName !== "string" || !holidayName.trim()) continue;
+    const recordKey = JSON.stringify([iso, region]);
+    if (validRecords.has(recordKey)) continue;
+    validRecords.set(recordKey, isCustom && fixed === true ? { iso, region, holidayName, fixed } : { iso, region, holidayName });
+  }
+  return [...validRecords.values()];
+}
+
+function recoverByYear(values, validateValue) {
+  const validRecords = {};
+  if (!isRecord(values)) return validRecords;
+  for (const [planningYear, recordValue] of Object.entries(values)) {
+    if (!isStoredYear(planningYear)) continue;
+    const recovered = validateValue(recordValue, planningYear);
+    if (recovered !== undefined) validRecords[planningYear] = recovered;
+  }
+  return validRecords;
+}
+
+function recoverState(raw) {
+  const stateData = createState();
+  let stored;
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    for (const key of Object.keys(state)) {
-      state[key] = stored?.[key] ?? state[key];
-    }
-  } catch { /* estado por defecto */ }
-  if (!REGIONS.includes(state.region)) state.region = DEFAULT_REGION;
+    stored = JSON.parse(raw);
+  } catch {
+    stored = null;
+  }
+  if (!isRecord(stored)) return stateData;
+  const { planningYear, region } = stored;
+  if (isStoredYear(planningYear)) stateData.planningYear = planningYear;
+  if (REGIONS.includes(region)) stateData.region = region;
+  stateData.customHolidays = recoverHolidays(stored.customHolidays, true);
+  stateData.municipalHolidays = recoverHolidays(stored.municipalHolidays, false);
+  stateData.customOverrides = recoverByYear(stored.customOverrides, (values) =>
+    Array.isArray(values) ? filterUnique(values, (value) => REGIONS.includes(value)) : undefined,
+  );
+  stateData.carryoverUnits = recoverByYear(stored.carryoverUnits, (value) => Number.isFinite(value) ? value : undefined);
+  stateData.balanceStarts = recoverByYear(stored.balanceStarts, (iso, planningYear) =>
+    isStoredDate(iso) && iso.startsWith(`${planningYear}-`) && iso <= `${planningYear}-03-01` ? iso : undefined,
+  );
+  stateData.selections = recoverByYear(stored.selections, (values, planningYear) =>
+    Array.isArray(values) ? filterUnique(values, (iso) => isStoredDate(iso) && iso.startsWith(`${planningYear}-`)) : undefined,
+  );
+  return stateData;
+}
+
+function readState() {
+  try {
+    return recoverState(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    showStorageWarning();
+    return null;
+  }
+}
+
+function loadState() {
+  const stored = readState();
+  if (stored) Object.assign(state, stored);
   const savedYear = typeof state.planningYear === "string" ? Number(state.planningYear) : NaN;
   const currentYear = Math.max(FIRST_YEAR, new Date().getFullYear());
   state.planningYear = String(isAvailableYear(savedYear) ? savedYear : currentYear);
 }
 
+function writeState(stateData) {
+  if (!storageAvailable) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+  } catch {
+    showStorageWarning();
+  }
+}
+
 function saveChange() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  writeState(state);
 }
 
 // ---- Render ----

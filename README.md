@@ -18,7 +18,7 @@ Con **Usar mis festivos** activo, **Avisos para la empresa** reúne las fechas e
 
 ## Cómo se calcula el saldo
 
-Cada año parte de **24 unidades**. Usa **Arrastre** para sumar o restar unidades al saldo inicial. El coste de cada fecha depende de su peso.
+Cada año parte de **24 unidades**. Usa **Arrastre** para ajustar el saldo inicial entre **−2 y +2 unidades**. El coste de cada fecha depende de su peso.
 
 | Tipo de día | Coste |
 | --- | ---: |
@@ -29,7 +29,9 @@ Cada año parte de **24 unidades**. Usa **Arrastre** para sumar o restar unidade
 
 ### Días con cargo al año anterior
 
-**Inicio del saldo** puede fijarse entre el 1 de enero y el 1 de marzo, que es la fecha predeterminada. Los días escogidos antes de esa fecha se cargan al año anterior. La regla de arrastre permite usar ese saldo hasta el 7 de enero sin un máximo de días y avisa si eliges más de dos días con ese cargo entre el 8 de enero y el 28 de febrero, ambos incluidos.
+**Inicio del saldo** puede fijarse entre el 1 de enero y el 1 de marzo, que es la fecha predeterminada. Los días escogidos antes de esa fecha se cargan al año anterior. Hasta el 7 de enero se pueden escoger días sin un máximo. Desde el 8 de enero, la aplicación avisa si eliges más de dos días con cargo al saldo anterior. Con el inicio predeterminado, el aviso incluye el último día de febrero, también en años bisiestos.
+
+El primer año del selector es 2026. El resumen informa de los días disfrutados con cargo a 2025 como referencia. Si adelantas el inicio del saldo, los días escogidos a partir de esa fecha se cargan al saldo de 2026.
 
 El selector ofrece los años desde 2026 hasta el actual. A partir del 1 de octubre, también permite seleccionar el año siguiente. Cada calendario muestra enero y febrero del año posterior para planificar los días con cargo al saldo seleccionado. El resumen y la lista **Días escogidos** reúnen los días que se descuentan de ese saldo, aunque se disfruten en el siguiente año.
 

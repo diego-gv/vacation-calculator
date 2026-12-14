@@ -9,6 +9,7 @@ const FIRST_YEAR = 2026;
 const PREVIEW_MONTHS = 2;
 const DEFAULT_REGION = "Comunidad de Madrid";
 const BASE_BALANCE = 24;
+const MAX_CARRYOVER_UNITS = 2;
 const MAX_MUNICIPAL_HOLIDAYS = 2;
 const MAX_CUSTOM_HOLIDAYS = 6;
 const fullDate = new Intl.DateTimeFormat("es-ES", { dateStyle: "full" });
@@ -98,6 +99,10 @@ function isWeekend(weekday) {
 
 function balanceStart(year) {
   return state.balanceStarts[year] || `${year}-03-01`;
+}
+
+function limitCarryover(value) {
+  return Math.max(-MAX_CARRYOVER_UNITS, Math.min(MAX_CARRYOVER_UNITS, value));
 }
 
 function usesCustomHolidays(year) {
@@ -201,7 +206,7 @@ function applyChange(stateData, change) {
       break;
     case "carryoverUnits":
       if (!isStoredYear(planningYear) || !Number.isFinite(recordValue)) return false;
-      stateData.carryoverUnits[planningYear] = recordValue;
+      stateData.carryoverUnits[planningYear] = limitCarryover(recordValue);
       break;
     case "customOverrides": {
       if (!isStoredYear(planningYear) || !REGIONS.includes(region) || typeof recordValue !== "boolean") return false;
@@ -834,12 +839,12 @@ function renderBalanceSummary(chargedDays = selectedDaysWithWeights()) {
   const exceedsCarryoverLimit = [visibleYear, visibleYear + 1].some((year) => {
     const start = balanceStart(year);
     const count = selectedDates(year).filter(
-      (iso) => iso >= `${year}-01-08` && iso <= `${year}-02-28` && iso < start && isBookable(iso),
+      (iso) => iso >= `${year}-01-08` && iso < start && isBookable(iso),
     ).length;
     return count > 2;
   });
   if (exceedsCarryoverLimit) {
-    notices.push(`<div><span class="negative">${uiIcon("warning")} Violación de la regla de 2 días antes del 28/2</span></div>`);
+    notices.push(`<div><span class="negative">${uiIcon("warning")} Has superado el máximo de 2 días de arrastre desde el 8/1</span></div>`);
   }
   $balanceSummary.innerHTML = `
     <div><span>Saldo inicial</span><span>${fmtNum(initialBalance)} ud</span></div>
@@ -1176,7 +1181,8 @@ $carryoverUnits.addEventListener("keydown", (event) => {
 
 $carryoverUnits.addEventListener("change", () => {
   const planningYear = state.planningYear;
-  const value = parseFloat($carryoverUnits.value) || 0;
+  const value = limitCarryover(Number($carryoverUnits.value) || 0);
+  $carryoverUnits.value = value;
   saveChange({ kind: "carryoverUnits", planningYear, recordValue: value }, renderBalanceSummary);
 });
 
@@ -1292,6 +1298,9 @@ loadState();
 $region.innerHTML = REGIONS.map((region) =>
   `<option value="${region}">${region}</option>`).join("");
 $baseBalance.value = BASE_BALANCE;
+$carryoverUnits.min = -MAX_CARRYOVER_UNITS;
+$carryoverUnits.max = MAX_CARRYOVER_UNITS;
+document.getElementById("carryover-limit").value = MAX_CARRYOVER_UNITS;
 setDateControl($localHolidayDate, "");
 setDateControl($customDate, "");
 renderAll();

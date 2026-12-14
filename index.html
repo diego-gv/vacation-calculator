@@ -105,7 +105,7 @@
             Arrastre
           </span>
           <span class="balance-with-unit">
-            <input type="number" id="carryover-units" step="0.25" value="0">
+            <input type="number" id="carryover-units" step="any" value="0">
             <span class="balance-unit">ud.</span>
           </span>
         </label>
@@ -115,7 +115,7 @@
             Arrastre max (±)
           </span>
           <span class="balance-with-unit">
-            <input type="text" id="carryover-limit" value="2" size="9" readonly aria-describedby="carryover-rule">
+            <input type="text" id="carryover-limit" size="9" readonly aria-describedby="carryover-rule">
             <span class="balance-unit">ud.</span>
           </span>
         </label>
@@ -181,7 +181,7 @@
             <p>Antes de «Inicio del saldo», los días se cargan al año anterior.</p>
             <div class="legend-row" id="carryover-rule">
               <span><i class="legend-swatch unlimited"></i> Sin límite hasta el 7/1</span>
-              <span><i class="legend-swatch max-2"></i> Máx. 2 días del 8/1 al 28/2</span>
+              <span><i class="legend-swatch max-2"></i> Máx. 2 días desde el 8/1 y antes del inicio del saldo</span>
             </div>
           </div>
         </div>

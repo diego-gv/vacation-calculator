@@ -11,7 +11,6 @@ const DEFAULT_REGION = "Comunidad de Madrid";
 const BASE_BALANCE = 24;
 const MAX_MUNICIPAL_HOLIDAYS = 2;
 const MAX_CUSTOM_HOLIDAYS = 6;
-const TODAY = new Date().toISOString().slice(0, 10);
 
 const HOLIDAY_TYPES = {
   national: { className: "national-holiday", label: "Festivo nacional" },
@@ -446,7 +445,7 @@ function renderDayCell(iso, dayOfMonth, selected) {
       title += " · Día escogido";
     } else {
       classes += " selected";
-      title = `Escogido · ${fmtNum(weight)} ud`;
+      title = `Escogido · ${title || `Peso: ${fmtNum(weight)} ud`}`;
     }
   }
 
@@ -459,8 +458,6 @@ function renderDayCell(iso, dayOfMonth, selected) {
       title = title ? `${title} · ${label}` : label;
     }
   }
-
-  if (iso === TODAY) classes += " today";
 
   return `<button class="${classes}" data-iso="${iso}" title="${escapeHtml(title)}" ${disabled ? "disabled" : `aria-pressed="${selected}"`}><span class="day-number">${dayOfMonth}</span></button>`;
 }
@@ -492,6 +489,21 @@ function renderPreviewHeading(year) {
   return `<h3 class="calendar-year">${year}${carryover}${note}</h3>`;
 }
 
+function updateTodayHighlight(now = new Date()) {
+  const iso = toISO(now.getFullYear(), now.getMonth(), now.getDate());
+  const previous = $calendar.querySelector(".today");
+  if (previous?.dataset.iso === iso) return;
+  previous?.classList.remove("today");
+  $calendar.querySelector(`[data-iso="${iso}"]`)?.classList.add("today");
+}
+
+function refreshTodayAtMidnight() {
+  const now = new Date();
+  updateTodayHighlight(now);
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  setTimeout(refreshTodayAtMidnight, midnight - now);
+}
+
 function renderCalendar() {
   const planningYear = Number(state.planningYear);
   const nextYear = planningYear + 1;
@@ -510,6 +522,7 @@ function renderCalendar() {
   }
 
   $calendar.innerHTML = html;
+  updateTodayHighlight();
 }
 
 function selectedDates(year) {
@@ -855,6 +868,7 @@ function updateCalendarDay(button, selected) {
   const iso = button.dataset.iso;
   const hadFocus = document.activeElement === button;
   button.outerHTML = renderDayCell(iso, Number(iso.slice(8)), selected);
+  updateTodayHighlight();
   if (hadFocus) {
     $calendar.querySelector(`[data-iso="${iso}"]`).focus({ preventScroll: true });
   }
@@ -923,3 +937,7 @@ $baseBalance.value = BASE_BALANCE;
 setDateControl($localHolidayDate, "");
 setDateControl($customDate, "");
 renderAll();
+refreshTodayAtMidnight();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) updateTodayHighlight();
+});

@@ -557,9 +557,8 @@ function renderControls() {
   $customHolidayEditor.hidden = !customCalendar;
   const cal = CALENDARS[state.planningYear];
   const source = cal?.regions[state.region] && cal.source;
-  const officialScope = customCalendar ? "Festivos nacionales" : "Festivos nacionales y regionales";
   $yearNotice.innerHTML = source
-    ? `${officialScope} según el <a href="${source}">calendario laboral oficial</a>.`
+    ? `Festivos nacionales y regionales según el <a href="${source}">calendario laboral oficial</a>.`
     : "Calendario provisional. La base oficial incluye los festivos nacionales de fecha fija.";
   $yearNotice.classList.toggle("warning", !source);
 }

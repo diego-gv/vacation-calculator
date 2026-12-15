@@ -20,7 +20,7 @@ Con **Usar mis festivos** activo, **Avisos para la empresa** reúne las fechas e
 
 > Tus ajustes y selecciones se guardan en el navegador mediante `localStorage`.
 
-Para llevarte tus datos a otro navegador, pulsa **Import/Export** en la cabecera y copia el código de exportación. La copia contiene los datos de todos los años guardados. Para restaurarla, pega el código en **Código para importar**, pulsa **Revisar e importar** y confirma el reemplazo del perfil completo.
+Para llevarte tus datos a otro navegador, pulsa **Mis datos** en la cabecera y copia el código de exportación. La copia contiene los datos de todos los años guardados. Para restaurarla, pega el código en **Código para importar**, pulsa **Revisar e importar** y confirma el reemplazo del perfil completo.
 
 ## Cómo se calcula el saldo
 

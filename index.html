@@ -25,8 +25,10 @@
     <symbol id="icon-import" viewBox="0 0 24 24">
       <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
     </symbol>
-    <symbol id="icon-transfer" viewBox="0 0 24 24">
-      <path d="M8 20V4m-4 4 4-4 4 4M16 4v16m-4-4 4 4 4-4"/>
+    <symbol id="icon-profile" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="16" height="18" rx="2"/>
+      <circle cx="12" cy="9" r="2"/>
+      <path d="M8 17v-1a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v1"/>
     </symbol>
     <symbol id="icon-clock" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9"/>
@@ -74,10 +76,7 @@
     <header class="page-header">
       <div class="page-header-title">
         <h1 id="page-title"><span aria-hidden="true">🏖️</span> Calculadora de Vacaciones</h1>
-        <button id="profile-button" class="secondary profile-button" type="button" aria-haspopup="dialog" aria-label="Import/Export del perfil">
-          <svg class="ui-icon" aria-hidden="true"><use href="#icon-transfer"></use></svg>
-          Import/Export
-        </button>
+        <button id="profile-button" class="secondary" type="button" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-profile"></use></svg> Mis datos</button>
         <div id="storage-recovery-warning" class="note warning" role="status" hidden>
           <svg class="ui-icon" aria-hidden="true"><use href="#icon-warning"></use></svg>
           <span>Se descartaron algunos datos guardados.</span>
@@ -305,7 +304,7 @@
 
     <dialog id="profile-dialog" class="modal" aria-labelledby="profile-title">
       <header class="modal-header">
-        <h3 id="profile-title">Copia del perfil</h3>
+        <h3 id="profile-title">Importar o exportar datos</h3>
         <button id="close-profile-button" class="remove-button" type="button" aria-label="Cerrar" autofocus>✕</button>
       </header>
       <div class="modal-body profile-dialog-body">

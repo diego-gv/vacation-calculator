@@ -42,17 +42,9 @@ main {
   text-align: right;
 }
 .page-header-title .warning .ui-icon { flex: none; }
-.page-header-title .profile-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.4rem 0.55rem;
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
 @media (max-width: 30rem) {
-  .page-header-title { column-gap: 0.5rem; }
-  .page-header-title h1 { font-size: 1.5rem; }
+  .page-header-title { grid-template-columns: minmax(0, 1fr); }
+  #profile-button { justify-self: end; }
 }
 #profile-result:not(:empty) { margin-top: 0.35rem; }
 .page-description { margin-top: 1.125rem; line-height: 1.55; }

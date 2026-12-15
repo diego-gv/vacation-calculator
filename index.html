@@ -54,6 +54,11 @@
       <circle cx="12" cy="12" r="9"/>
       <path d="M12 11v5m0-8h.01"/>
     </symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <ellipse cx="12" cy="12" rx="4" ry="9"/>
+      <path d="M4.2 7.5h15.6M3 12h18M4.2 16.5h15.6"/>
+    </symbol>
     <symbol id="icon-review" viewBox="0 0 24 24">
       <circle cx="10.5" cy="10.5" r="6.5"/>
       <path d="m16 16 4 4"/>
@@ -350,17 +355,16 @@
           <p>Comparte las fechas de <strong>Avisos para la empresa</strong> por el canal que acordéis.</p>
         </li>
       </ol>
+      <div class="calendar-guide-notes">
+        <p><svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg> Las reglas de saldo y pesos de esta app pueden variar respecto a las de tu empresa.</p>
+        <p><svg class="ui-icon" aria-hidden="true"><use href="#icon-globe"></use></svg> Tus selecciones y ajustes se guardan en este navegador.</p>
+      </div>
     </section>
 
     <footer class="page-footer">
-      <div>
-        <p class="page-footer-label">Creado por <a href="https://github.com/diego-gv">diego-gv</a> · <a href="https://github.com/diego-gv/vacation-calculator/blob/main/LICENSE">Licencia MIT</a></p>
-        <p>Tus selecciones y ajustes se guardan solo en este navegador.</p>
-        <p class="page-footer-disclaimer"><svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg> <strong>Aviso.</strong> Esta calculadora utiliza reglas propias de saldo y pesos que pueden no ajustarse a todos los contextos laborales.</p>
-      </div>
-      <div>
-        <p class="page-footer-label">Calendarios oficiales</p>
-        <p>Usamos el BOE para marcar los festivos nacionales y autonómicos.</p>
+      <p class="page-footer-credit">Creado por <a href="https://github.com/diego-gv">diego-gv</a> · <a href="https://github.com/diego-gv/vacation-calculator/blob/main/LICENSE">Licencia MIT</a></p>
+      <div class="page-footer-brand">
+        <strong>Calculadora de Vacaciones</strong>
       </div>
       <a class="back-to-top" href="#page-title">Volver arriba <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></a>
     </footer>

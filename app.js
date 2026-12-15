@@ -1,5 +1,7 @@
 "use strict";
 
+const APP_VERSION = "1.0.0";
+
 // ---- Datos (data/calendars.js) ----
 const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -27,8 +29,9 @@ const HOLIDAY_TYPES = {
 };
 
 const CHANGE_PREFIX = "vacation-calculator:record:";
-const LEGACY_PROFILE_PREFIX = "VC1:";
-const PROFILE_PREFIX = "VC2:";
+const PROFILE_PREFIX_V1 = "VC1:";
+const PROFILE_PREFIX_V2 = "VC2:";
+const PROFILE_PREFIX = "VC3:";
 const MAX_PROFILE_BYTES = 5 * 1024 * 1024;
 const DEFAULT_LAST_MODIFIED = "1970-01-01T00:00:00.000Z";
 const profileDateFormat = new Intl.DateTimeFormat("es-ES", {
@@ -537,7 +540,7 @@ function profileFromRecords(records, legacy) {
 }
 
 async function encodeProfile(profile) {
-  const json = JSON.stringify(profileRecords(profile));
+  const json = JSON.stringify({ appVersion: APP_VERSION, records: profileRecords(profile) });
   const input = new Blob([json]);
   if (input.size > MAX_PROFILE_BYTES) throw new Error("Perfil demasiado grande");
   const compressed = input.stream().pipeThrough(new CompressionStream("gzip"));
@@ -548,8 +551,9 @@ async function encodeProfile(profile) {
 
 async function decodeProfile(code) {
   const text = code.replace(/\s/g, "");
-  const prefix = text.startsWith(LEGACY_PROFILE_PREFIX) ? LEGACY_PROFILE_PREFIX : PROFILE_PREFIX;
-  if (!text.startsWith(prefix) || text.length > prefix.length + Math.ceil(MAX_PROFILE_BYTES / 3) * 4) {
+  const prefix = text.slice(0, PROFILE_PREFIX.length);
+  if (![PROFILE_PREFIX_V1, PROFILE_PREFIX_V2, PROFILE_PREFIX].includes(prefix) ||
+      text.length > prefix.length + Math.ceil(MAX_PROFILE_BYTES / 3) * 4) {
     throw new Error("Formato de perfil inválido");
   }
   const bytes = Uint8Array.from(atob(text.slice(prefix.length)), (char) => char.charCodeAt(0));
@@ -564,7 +568,15 @@ async function decodeProfile(code) {
       if (size > MAX_PROFILE_BYTES) throw new Error("Perfil demasiado grande");
       json += decoder.decode(chunk.value, { stream: true });
     }
-    return profileFromRecords(JSON.parse(json + decoder.decode()), prefix === LEGACY_PROFILE_PREFIX);
+    const data = JSON.parse(json + decoder.decode());
+    if (prefix !== PROFILE_PREFIX) {
+      return { profile: profileFromRecords(data, prefix === PROFILE_PREFIX_V1), appVersion: null };
+    }
+    if (!isRecord(data) || Object.keys(data).length !== 2 || typeof data.appVersion !== "string" ||
+        !/^\d{1,9}\.\d{1,9}\.\d{1,9}$/.test(data.appVersion)) {
+      throw new Error("Metadatos de perfil inválidos");
+    }
+    return { profile: profileFromRecords(data.records, false), appVersion: data.appVersion };
   } finally {
     await reader.cancel().catch(() => {});
   }
@@ -1481,9 +1493,9 @@ document.getElementById("profile-import-form").addEventListener("submit", async 
   $importProfileButton.disabled = true;
   $profileImportStatus.textContent = "Revisando código…";
   try {
-    let profile;
+    let imported;
     try {
-      profile = await decodeProfile(code);
+      imported = await decodeProfile(code);
     } catch {
       if ($profileDialog.open && session === profileDialogSession) {
         $profileImportStatus.textContent = "El código del perfil es inválido, está incompleto o no es compatible.";
@@ -1496,7 +1508,9 @@ document.getElementById("profile-import-form").addEventListener("submit", async 
       return;
     }
     $profileImportStatus.textContent = "";
-    if (!window.confirm("Se reemplazarán los ajustes y selecciones de todos los años en este navegador. ¿Importar el perfil?")) return;
+    const { profile, appVersion } = imported;
+    const source = appVersion ? `Copia exportada con la versión ${appVersion}` : "Versión de origen desconocida";
+    if (!window.confirm(`${source}\n\nSe reemplazarán los ajustes y selecciones de todos los años en este navegador. ¿Importar el perfil?`)) return;
     if (!replaceProfile(profile)) {
       $profileImportStatus.textContent = "No se pudo guardar la copia en este navegador.";
       return;
@@ -1882,6 +1896,7 @@ document.getElementById("clear-selection-button").addEventListener("click", () =
 
 // ---- Init ----
 loadState();
+document.getElementById("app-version").textContent = `v${APP_VERSION}`;
 $region.innerHTML = REGIONS.map((region) =>
   `<option value="${region}">${region}</option>`).join("");
 $baseBalance.value = BASE_BALANCE;

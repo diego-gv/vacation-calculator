@@ -24,6 +24,8 @@ Para llevarte tus datos a otro navegador, pulsa **Mis datos** en la cabecera y c
 
 La copia conserva la última fecha de modificación del perfil. Las copias anteriores y los perfiles que todavía no tienen fecha muestran el 1 de enero de 1970 hasta su siguiente modificación.
 
+Al revisar una copia, la app indica con qué versión se exportó. Las copias anteriores a este cambio muestran **Versión de origen desconocida**.
+
 Pulsa el icono de descarga junto a **Ver pesos** para guardar en PNG el calendario del año visible y los dos meses de vista previa. La imagen incluye los días escogidos, los festivos, su leyenda y los avisos del año siguiente.
 
 ## Cómo se calcula el saldo
@@ -65,6 +67,8 @@ Debajo de la descripción se indican los datos pendientes de incorporar para el 
 Los calendarios precargados tienen alcance autonómico. Para los festivos insulares de Canarias y las sustituciones de Arán, consulta las notas de la resolución de tu año y ajusta tu calendario personalizado según corresponda.
 
 ## Mantener el proyecto
+
+La versión de la app sigue el orden mayor.menor.parche. Actualiza `APP_VERSION` en [`app.js`](app.js) al publicar una versión. El prefijo del código de copia indica el formato compatible y es independiente de la versión de la app.
 
 | Archivo | Contenido |
 | --- | --- |

@@ -339,7 +339,7 @@ main {
   font-size: 0.95rem;
 }
 .custom-holidays { margin-top: 1.25rem; }
-.local-holidays-option {
+.switch-option {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -347,20 +347,20 @@ main {
   font-size: 0.85rem;
   cursor: pointer;
 }
-.local-holidays-option input {
+.switch-option input {
   position: absolute;
   width: 1px;
   height: 1px;
   opacity: 0;
 }
-.local-holidays-switch {
+.switch-track {
   position: relative;
   flex: 0 0 2.125rem;
   height: 1.125rem;
   border-radius: 999px;
   background: #aaa;
 }
-.local-holidays-switch::before {
+.switch-track::before {
   content: "";
   position: absolute;
   inset: 0.125rem auto auto 0.125rem;
@@ -369,11 +369,11 @@ main {
   border-radius: 50%;
   background: #fff;
 }
-.local-holidays-option input:checked + .local-holidays-switch { background: var(--color-blue); }
-.local-holidays-option input:checked + .local-holidays-switch::before {
+.switch-option input:checked + .switch-track { background: var(--color-blue); }
+.switch-option input:checked + .switch-track::before {
   transform: translateX(1rem);
 }
-.local-holidays-option input:focus-visible + .local-holidays-switch {
+.switch-option input:focus-visible + .switch-track {
   outline: 2px solid var(--color-blue);
   outline-offset: 2px;
 }
@@ -478,6 +478,13 @@ button.secondary {
 }
 
 /* ---- Calendario ---- */
+.calendar-header, .calendar-actions { flex-wrap: wrap; }
+.calendar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
 .legend {
   display: grid;
   gap: 0.6rem;
@@ -490,6 +497,13 @@ button.secondary {
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
 }
+.calendar-legends {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.calendar-legends .legend-row > span { white-space: nowrap; }
 .carryover-info {
   padding: 0.45rem 0.75rem;
   border: 1px solid #e6e2eb;
@@ -509,6 +523,33 @@ button.secondary {
 .legend-swatch.regional { background: var(--color-blue); }
 .legend-swatch.local { background: var(--color-local); }
 .legend-swatch.selected { background: var(--selection-background); }
+
+.weight-legend { justify-content: flex-end; }
+.weight-legend[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+.weight-legend .legend-swatch,
+.color-by-weight .calendar-day:is([data-weight="0.9"], [data-weight="0.875"], [data-weight="0.5"])::after {
+  width: 10px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--weight-color);
+}
+.weight-legend .legend-swatch {
+  vertical-align: middle;
+}
+[data-weight="0.9"] { --weight-color: #007e69; }
+[data-weight="0.875"] { --weight-color: #252a30; }
+[data-weight="0.5"] { --weight-color: #936900; }
+
+.color-by-weight .calendar-day:is([data-weight="0.9"], [data-weight="0.875"], [data-weight="0.5"])::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  margin-inline: auto;
+  pointer-events: none;
+}
 
 #calendar {
   --month-min-width: 160px;
@@ -563,6 +604,8 @@ button.secondary {
 .month .weekday-header { padding: 1px 0 3px; }
 
 .calendar-day {
+  position: relative;
+  width: 100%;
   aspect-ratio: 1;
   border: none;
   background: none;

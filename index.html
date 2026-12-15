@@ -156,9 +156,9 @@
       <section class="custom-holidays" aria-labelledby="custom-holidays-heading">
         <div class="holiday-heading">
           <h3 id="custom-holidays-heading">Festivos personalizados</h3>
-          <label class="local-holidays-option">
+          <label class="switch-option">
             <input type="checkbox" id="custom-regional" role="switch" aria-controls="custom-holiday-editor">
-            <span class="local-holidays-switch" aria-hidden="true"></span>
+            <span class="switch-track" aria-hidden="true"></span>
             Usar mis festivos
           </label>
         </div>
@@ -186,16 +186,30 @@
 
     <div class="layout">
       <section class="card">
-        <div class="card-header">
+        <div class="card-header calendar-header">
           <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Calendario</h2>
-          <button id="weights-button" class="secondary" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Ver pesos</button>
+          <div class="calendar-actions">
+            <label class="switch-option">
+              <input type="checkbox" id="color-by-weight" role="switch" aria-controls="calendar weight-legend">
+              <span class="switch-track" aria-hidden="true"></span>
+              Colorear por peso
+            </label>
+            <button id="weights-button" class="secondary" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Ver pesos</button>
+          </div>
         </div>
         <div class="legend">
-          <div class="legend-row">
-            <span><i class="legend-swatch national-holiday"></i> Nacional</span>
-            <span><i class="legend-swatch regional"></i> Autonómico</span>
-            <span><i class="legend-swatch local"></i> Local</span>
-            <span><i class="legend-swatch selected"></i> Escogido</span>
+          <div class="calendar-legends">
+            <div class="legend-row">
+              <span><i class="legend-swatch national-holiday"></i> Nacional</span>
+              <span><i class="legend-swatch regional"></i> Autonómico</span>
+              <span><i class="legend-swatch local"></i> Local</span>
+              <span><i class="legend-swatch selected"></i> Escogido</span>
+            </div>
+            <div class="legend-row weight-legend" id="weight-legend" aria-label="Peso en unidades por día" role="group" hidden>
+              <span><i class="legend-swatch" data-weight="0.9"></i> 0,9 ud</span>
+              <span><i class="legend-swatch" data-weight="0.875"></i> 0,875 ud</span>
+              <span><i class="legend-swatch" data-weight="0.5"></i> 0,5 ud</span>
+            </div>
           </div>
           <div class="carryover-info">
             <p>Antes de «Inicio del saldo», los días se cargan al año anterior.</p>

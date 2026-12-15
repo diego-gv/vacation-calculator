@@ -481,6 +481,8 @@ const $localHolidayCoverage = document.getElementById("local-holiday-coverage");
 const $annualDataWarning = document.getElementById("annual-data-warning");
 const $yearNotice = document.getElementById("year-notice");
 const $calendar = document.getElementById("calendar");
+const $colorByWeight = document.getElementById("color-by-weight");
+const $weightLegend = document.getElementById("weight-legend");
 const $balanceSummary = document.getElementById("balance-summary");
 const $weightBreakdown = document.getElementById("weight-breakdown");
 const $weightBreakdownRows = document.getElementById("weight-breakdown-rows");
@@ -802,6 +804,7 @@ function renderDayCell(iso, dayOfMonth, selected) {
 
   return `<button class="${classes}" data-iso="${iso}" tabindex="-1" aria-label="${escapeHtml(label)}"
     title="${escapeHtml(title)}"
+    ${canRequest ? `data-weight="${weight}"` : ""}
     ${disabled ? "disabled" : `aria-pressed="${selected}"`}><span class="day-number">${dayOfMonth}</span></button>`;
 }
 
@@ -1419,6 +1422,13 @@ $selectedDaysList.addEventListener("click", (e) => {
   (nextRemove || document.getElementById("selected-days-heading")).focus();
 });
 
+function updateWeightColors() {
+  $calendar.classList.toggle("color-by-weight", $colorByWeight.checked);
+  $weightLegend.hidden = !$colorByWeight.checked;
+}
+
+$colorByWeight.addEventListener("change", updateWeightColors);
+window.addEventListener("pageshow", updateWeightColors);
 $weightsButton.addEventListener("click", openWeightsDialog);
 $closeWeightsButton.addEventListener("click", () => $weightsDialog.close());
 $weightsDialog.addEventListener("close", () => $weightsButton.focus());
@@ -1461,6 +1471,7 @@ document.getElementById("carryover-limit").value = MAX_CARRYOVER_UNITS;
 setDateControl($localHolidayDate, "");
 setDateControl($customDate, "");
 renderAll();
+updateWeightColors();
 refreshTodayAtMidnight();
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateTodayHighlight();

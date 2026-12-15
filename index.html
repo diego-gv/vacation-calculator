@@ -76,13 +76,15 @@
     <header class="page-header">
       <div class="page-header-title">
         <h1 id="page-title"><span aria-hidden="true">🏖️</span> Calculadora de Vacaciones</h1>
-        <button id="profile-button" class="secondary" type="button" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-profile"></use></svg> Mis datos</button>
+        <div class="profile-actions">
+          <span id="profile-result" role="status"></span>
+          <button id="profile-button" class="secondary" type="button" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-profile"></use></svg> Mis datos</button>
+        </div>
         <div id="storage-recovery-warning" class="note warning" role="status" hidden>
           <svg class="ui-icon" aria-hidden="true"><use href="#icon-warning"></use></svg>
           <span>Se descartaron algunos datos guardados.</span>
         </div>
       </div>
-      <div id="profile-result" role="status"></div>
       <div class="page-description">
         <p>Esta calculadora ayuda a <strong>planificar las vacaciones</strong> cuando el calendario laboral de la empresa y el de la localidad desde la que se trabaja tienen festivos distintos. Está pensada para quienes teletrabajan, forman parte de equipos repartidos entre varias localidades o trabajan temporalmente en otra ciudad.</p>
         <p>La herramienta <strong>compara ambos calendarios</strong>, <strong>calcula el saldo</strong> que consumen los días de vacaciones elegidos y resume en qué fechas se disfrutaría de un festivo y en cuáles se trabajaría. Así resulta más fácil <strong>acordar y comunicar los cambios</strong> cuando el sistema habitual de vacaciones no permite registrarlos.</p>

@@ -42,11 +42,29 @@ main {
   text-align: right;
 }
 .page-header-title .warning .ui-icon { flex: none; }
+.profile-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+}
+#profile-result:not(:empty) {
+  margin-inline-end: 0.5rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 6px;
+  background: #fff6e0;
+  color: #804000;
+  font-size: 0.8rem;
+  animation: profile-result-fade 1.5s ease 1.5s forwards;
+}
+@keyframes profile-result-fade {
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #profile-result:not(:empty) { animation-duration: 1ms; }
+}
 @media (max-width: 30rem) {
   .page-header-title { grid-template-columns: minmax(0, 1fr); }
-  #profile-button { justify-self: end; }
 }
-#profile-result:not(:empty) { margin-top: 0.35rem; }
 .page-description { margin-top: 1.125rem; line-height: 1.55; }
 .page-description p { margin: 0; }
 .page-description p + p { margin-top: 0.6rem; }

@@ -1335,6 +1335,7 @@ function openWeightsDialog() {
 
 // ---- Eventos ----
 const $profileButton = document.getElementById("profile-button");
+const $profileResult = document.getElementById("profile-result");
 const $profileDialog = document.getElementById("profile-dialog");
 const $profileLastModified = document.getElementById("profile-last-modified");
 const $profileExport = document.getElementById("profile-export");
@@ -1345,9 +1346,13 @@ const $profileExportStatus = document.getElementById("profile-export-status");
 const $profileImportStatus = document.getElementById("profile-import-status");
 let profileDialogSession = 0;
 
+$profileResult.addEventListener("animationend", () => {
+  $profileResult.textContent = "";
+});
+
 $profileButton.addEventListener("click", async () => {
   const session = ++profileDialogSession;
-  document.getElementById("profile-result").textContent = "";
+  $profileResult.textContent = "";
   $profileExport.value = $profileImport.value = "";
   $copyProfileButton.disabled = true;
   $importProfileButton.disabled = false;
@@ -1425,7 +1430,7 @@ document.getElementById("profile-import-form").addEventListener("submit", async 
     resetDayWeightForm();
     renderAll();
     $profileDialog.close();
-    document.getElementById("profile-result").textContent = "Perfil importado.";
+    $profileResult.textContent = "Perfil importado";
   } finally {
     if (session === profileDialogSession) $importProfileButton.disabled = false;
   }

@@ -948,12 +948,25 @@ function renderMonth(monthIndex, planningYear, selected) {
   return html + "</div></div>";
 }
 
-function renderPreviewHeading(year) {
-  const carryover = balanceStart(year) > `${year}-01-01`
-    ? `<span class="year-charge" title="Los días anteriores al inicio del saldo de ${year} se cargan a ${year - 1}.">Cargo a ${year - 1}</span>`
+function renderPreviewNotes(year) {
+  const cutoff = balanceStart(year);
+  const carryover = cutoff > `${year}-01-01`
+    ? `<div class="calendar-note">
+        ${uiIcon("clock")}
+        <div>
+          <h4>Saldo de ${year - 1}</h4>
+          <p>Para vacaciones antes del ${formatDayMonth(cutoff)} de ${year}.</p>
+        </div>
+      </div>`
     : "";
-  const note = CALENDARS[year]?.regions[state.region] ? "" : '<span class="year-note">Calendario provisional</span>';
-  return `<h3 class="calendar-year">${year}${carryover}${note}</h3>`;
+  const provisional = CALENDARS[year]?.regions[state.region] ? "" : `<div class="calendar-note provisional">
+    ${uiIcon("warning")}
+    <div>
+      <h4>Calendario provisional</h4>
+      <p>Falta el calendario oficial. Solo festivos fijos y añadidos.</p>
+    </div>
+  </div>`;
+  return carryover || provisional ? `<div class="calendar-preview-info">${carryover}${provisional}</div>` : "";
 }
 
 function updateTodayHighlight(now = new Date()) {
@@ -988,10 +1001,11 @@ function renderCalendar() {
 
   // Enero y febrero del año siguiente se planifican desde el calendario actual
   const nextSelected = new Set(selectedDates(nextYear));
-  html += renderPreviewHeading(nextYear);
+  html += `<h3 class="calendar-year">${nextYear}</h3>`;
   for (let month = 0; month < PREVIEW_MONTHS; month++) {
     html += renderMonth(month, nextYear, nextSelected);
   }
+  html += renderPreviewNotes(nextYear);
 
   $calendar.innerHTML = html;
   updateTodayHighlight();
@@ -1030,12 +1044,77 @@ function paintCalendarImage(canvas, image) {
     }
   }
 
+  function drawIcon(element, style, x, y, width, height) {
+    const ref = element.querySelector("use")?.getAttribute("href");
+    const symbol = ref?.startsWith("#") && document.getElementById(ref.slice(1));
+    if (!symbol) return;
+    const viewBox = symbol.viewBox.baseVal;
+    context.save();
+    context.translate(x, y);
+    context.scale(width / viewBox.width, height / viewBox.height);
+    context.translate(-viewBox.x, -viewBox.y);
+    context.strokeStyle = style.stroke;
+    context.lineWidth = parseFloat(style.strokeWidth);
+    context.lineJoin = style.strokeLinejoin;
+    context.lineCap = style.strokeLinecap;
+    context.setLineDash([]);
+    for (const shape of symbol.children) {
+      if (shape.localName === "path") {
+        context.stroke(new Path2D(shape.getAttribute("d")));
+      } else if (shape.localName === "circle") {
+        context.beginPath();
+        context.arc(shape.cx.baseVal.value, shape.cy.baseVal.value, shape.r.baseVal.value, 0, 2 * Math.PI);
+        context.stroke();
+      }
+    }
+    context.restore();
+  }
+
+  function drawText(node, style) {
+    context.fillStyle = style.color;
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const drawLine = (text, box) => context.fillText(
+      text.replace(/\s+/g, " "), box.left - bounds.left, box.top - bounds.top + box.height / 2,
+    );
+    const text = node.data.trim();
+    const offset = node.data.length - node.data.trimStart().length;
+    range.setStart(node, offset);
+    range.setEnd(node, offset + text.length);
+    const lines = range.getClientRects();
+    if (lines.length === 1) {
+      drawLine(text, lines[0]);
+      return;
+    }
+    let firstWordBox;
+    let lineStart;
+    let lineEnd;
+    for (const word of text.matchAll(/\S+/g)) {
+      range.setStart(node, offset + word.index);
+      range.setEnd(node, offset + word.index + word[0].length);
+      const box = range.getBoundingClientRect();
+      if (firstWordBox && box.top !== firstWordBox.top) {
+        drawLine(text.slice(lineStart, lineEnd), firstWordBox);
+        firstWordBox = undefined;
+      }
+      if (!firstWordBox) {
+        firstWordBox = box;
+        lineStart = word.index;
+      }
+      lineEnd = word.index + word[0].length;
+    }
+    if (firstWordBox) drawLine(text.slice(lineStart, lineEnd), firstWordBox);
+  }
+
   function drawElement(element) {
     const style = getComputedStyle(element);
     if (style.display === "none" || style.visibility === "hidden") return;
     const box = element.getBoundingClientRect();
     const x = box.left - bounds.left;
     const y = box.top - bounds.top;
+    if (element instanceof SVGSVGElement) {
+      drawIcon(element, style, x, y, box.width, box.height);
+      return;
+    }
     const radius = style.borderTopLeftRadius.endsWith("%")
       ? parseFloat(style.borderTopLeftRadius) * Math.min(box.width, box.height) / 100
       : parseFloat(style.borderTopLeftRadius);
@@ -1053,14 +1132,7 @@ function paintCalendarImage(canvas, image) {
       if (node.nodeType === Node.ELEMENT_NODE) {
         drawElement(node);
       } else if (node.nodeType === Node.TEXT_NODE && node.data.trim()) {
-        const text = node.data.trim();
-        const start = node.data.length - node.data.trimStart().length;
-        range.setStart(node, start);
-        range.setEnd(node, start + text.length);
-        const textBox = range.getBoundingClientRect();
-        context.fillStyle = style.color;
-        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        context.fillText(text, textBox.left - bounds.left, textBox.top - bounds.top + textBox.height / 2);
+        drawText(node, style);
       }
     }
   }
@@ -1081,7 +1153,6 @@ function calendarImageCanvas() {
   calendar.removeAttribute("id");
   calendar.classList.remove("color-by-weight");
   calendar.querySelectorAll(".unlimited, .max-2").forEach((day) => day.classList.remove("unlimited", "max-2"));
-  calendar.querySelectorAll(".year-charge, .year-note").forEach((label) => label.remove());
   image.append(title, legend, calendar);
   document.body.append(image);
   try {

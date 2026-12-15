@@ -24,7 +24,7 @@ Para llevarte tus datos a otro navegador, pulsa **Mis datos** en la cabecera y c
 
 La copia conserva la última fecha de modificación del perfil. Las copias anteriores y los perfiles que todavía no tienen fecha muestran el 1 de enero de 1970 hasta su siguiente modificación.
 
-Pulsa el icono de descarga junto a **Ver pesos** para guardar en PNG el calendario del año visible y los dos meses de vista previa. La imagen incluye los días escogidos, los festivos y su leyenda.
+Pulsa el icono de descarga junto a **Ver pesos** para guardar en PNG el calendario del año visible y los dos meses de vista previa. La imagen incluye los días escogidos, los festivos, su leyenda y los avisos del año siguiente.
 
 ## Cómo se calcula el saldo
 

@@ -550,13 +550,7 @@ button.secondary {
   gap: 0.75rem;
 }
 .calendar-legends .legend-row > span { white-space: nowrap; }
-.carryover-info {
-  padding: 0.45rem 0.75rem;
-  border: 1px solid #e6e2eb;
-  border-radius: 8px;
-  background: #f8f6fa;
-}
-.carryover-info p { margin: 0 0 0.35rem; }
+.carryover-info .legend-row { margin-top: 0.35rem; }
 .legend-swatch {
   display: inline-block;
   width: 0.95rem;
@@ -600,6 +594,7 @@ button.secondary {
 .calendar-grid {
   --month-min-width: 160px;
   --month-max-width: 11.25rem;
+  container: calendar / inline-size;
   display: grid;
   grid-template-columns: repeat(
     auto-fit,
@@ -701,23 +696,38 @@ button.secondary {
 .calendar-day.unlimited:not(.selected) { background: #e7f5ee; }  /* 1-7 de enero: sin límite */
 .calendar-day.max-2:not(.selected) { background: #fff6e0; }      /* hasta el inicio del saldo: máx. 2 días */
 
-/* Indicadores del encabezado anual */
-.calendar-year .year-charge, .calendar-year .year-note {
-  display: inline-block;
-  margin-left: 0.45rem;
-  vertical-align: middle;
-  font-size: 0.72rem;
-  font-weight: 500;
+.calendar-preview-info {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.5rem;
 }
-.calendar-year .year-charge {
-  font-weight: 600;
-  color: #8e44ad;
-  background: #f5ecf9;
-  border: 1px dashed #8e44ad;
-  border-radius: 999px;
-  padding: 0.05rem 0.4rem;
+@container calendar (min-width: calc(540px + 2.2rem)) {
+  .calendar-preview-info {
+    grid-column: 3 / -1;
+    align-self: center;
+  }
 }
-.calendar-year .year-note { color: var(--color-gray); }
+.calendar-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #e6e2eb;
+  border-radius: 8px;
+  background: #f8f6fa;
+  color: #555;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.calendar-note .ui-icon { flex: none; margin-top: 0.15rem; }
+.calendar-note :is(h3, h4) { margin: 0 0 0.15rem; font-size: inherit; }
+.calendar-note p { margin: 0; }
+.calendar-note.provisional {
+  border-color: #f0e0b0;
+  background: #fff6e0;
+  color: #804000;
+}
 
 /* Festivos regionales en azul, nacionales en rojo y locales en morado */
 .calendar-day.regional-holiday { color: var(--color-blue); }

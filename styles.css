@@ -539,9 +539,9 @@ button.secondary {
 .weight-legend .legend-swatch {
   vertical-align: middle;
 }
-[data-weight="0.9"] { --weight-color: #007e69; }
-[data-weight="0.875"] { --weight-color: #252a30; }
-[data-weight="0.5"] { --weight-color: #936900; }
+[data-weight="0.5"] { --weight-color: #007e69; }
+[data-weight="0.875"] { --weight-color: #936900; }
+[data-weight="0.9"] { --weight-color: #252a30; }
 
 .color-by-weight .calendar-day:is([data-weight="0.9"], [data-weight="0.875"], [data-weight="0.5"])::after {
   content: "";

@@ -27,13 +27,14 @@ main {
 
 .page-header { margin-bottom: 1.5rem; }
 .page-header-title {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.35rem 1rem;
 }
 .page-header h1 { margin: 0; }
 .page-header-title .warning:not([hidden]) {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -41,6 +42,19 @@ main {
   text-align: right;
 }
 .page-header-title .warning .ui-icon { flex: none; }
+.page-header-title .profile-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+@media (max-width: 30rem) {
+  .page-header-title { column-gap: 0.5rem; }
+  .page-header-title h1 { font-size: 1.5rem; }
+}
+#profile-result:not(:empty) { margin-top: 0.35rem; }
 .page-description { margin-top: 1.125rem; line-height: 1.55; }
 .page-description p { margin: 0; }
 .page-description p + p { margin-top: 0.6rem; }
@@ -118,6 +132,26 @@ main {
   padding: 0.75rem 1.1rem 1.25rem;
 }
 .modal-body:focus-visible { outline-offset: -2px; }
+
+.profile-dialog-body > p { margin: 0 0 1rem; }
+.profile-field {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.profile-field label { font-weight: 600; }
+.profile-field textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: 0.875rem monospace;
+  resize: vertical;
+}
+.profile-field button { justify-self: start; }
+.profile-field button:disabled { opacity: 0.55; cursor: default; }
+.profile-field p { margin: 0; font-size: 0.875rem; }
+.profile-field p:empty { display: none; }
 
 .modal-note {
   padding: 0.55rem 1.1rem 0;

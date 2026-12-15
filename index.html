@@ -25,6 +25,9 @@
     <symbol id="icon-import" viewBox="0 0 24 24">
       <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
     </symbol>
+    <symbol id="icon-transfer" viewBox="0 0 24 24">
+      <path d="M8 20V4m-4 4 4-4 4 4M16 4v16m-4-4 4 4 4-4"/>
+    </symbol>
     <symbol id="icon-clock" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9"/>
       <path d="M12 7v5l3 2"/>
@@ -71,11 +74,16 @@
     <header class="page-header">
       <div class="page-header-title">
         <h1 id="page-title"><span aria-hidden="true">🏖️</span> Calculadora de Vacaciones</h1>
+        <button id="profile-button" class="secondary profile-button" type="button" aria-haspopup="dialog" aria-label="Import/Export del perfil">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-transfer"></use></svg>
+          Import/Export
+        </button>
         <div id="storage-recovery-warning" class="note warning" role="status" hidden>
           <svg class="ui-icon" aria-hidden="true"><use href="#icon-warning"></use></svg>
           <span>Se descartaron algunos datos guardados.</span>
         </div>
       </div>
+      <div id="profile-result" role="status"></div>
       <div class="page-description">
         <p>Esta calculadora ayuda a <strong>planificar las vacaciones</strong> cuando el calendario laboral de la empresa y el de la localidad desde la que se trabaja tienen festivos distintos. Está pensada para quienes teletrabajan, forman parte de equipos repartidos entre varias localidades o trabajan temporalmente en otra ciudad.</p>
         <p>La herramienta <strong>compara ambos calendarios</strong>, <strong>calcula el saldo</strong> que consumen los días de vacaciones elegidos y resume en qué fechas se disfrutaría de un festivo y en cuáles se trabajaría. Así resulta más fácil <strong>acordar y comunicar los cambios</strong> cuando el sistema habitual de vacaciones no permite registrarlos.</p>
@@ -293,6 +301,28 @@
         <div class="excluded-days-row">Los fines de semana no aparecen en la tabla: valen 0.</div>
       </div>
       <div class="modal-body" id="weights-content" role="region" aria-label="Tabla de pesos por día" tabindex="0"></div>
+    </dialog>
+
+    <dialog id="profile-dialog" class="modal" aria-labelledby="profile-title">
+      <header class="modal-header">
+        <h3 id="profile-title">Copia del perfil</h3>
+        <button id="close-profile-button" class="remove-button" type="button" aria-label="Cerrar" autofocus>✕</button>
+      </header>
+      <div class="modal-body profile-dialog-body">
+        <p>La copia incluye días escogidos, festivos añadidos, pesos personalizados y ajustes de todos los años.</p>
+        <div class="profile-field">
+          <label for="profile-export">Código para exportar</label>
+          <textarea id="profile-export" rows="3" readonly spellcheck="false"></textarea>
+          <button id="copy-profile-button" class="secondary" type="button" disabled>Copiar código</button>
+          <p id="profile-export-status" role="status"></p>
+        </div>
+        <form id="profile-import-form" class="profile-field">
+          <label for="profile-import">Código para importar</label>
+          <textarea id="profile-import" rows="3" required spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <button id="import-profile-button" type="submit">Revisar e importar</button>
+          <p id="profile-import-status" role="status"></p>
+        </form>
+      </div>
     </dialog>
 
     <section class="card calendar-guide" aria-labelledby="calendar-guide-heading">

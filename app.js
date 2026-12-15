@@ -27,6 +27,8 @@ const HOLIDAY_TYPES = {
 };
 
 const CHANGE_PREFIX = "vacation-calculator:record:";
+const PROFILE_PREFIX = "VC1:";
+const MAX_PROFILE_BYTES = 5 * 1024 * 1024;
 
 // ---- Estado ----
 function createState() {
@@ -352,8 +354,7 @@ function readState() {
         continue;
       }
       // Si coinciden más altas que plazas, se admiten por el orden de sus claves.
-      const operation = change.kind === "day" ? { ...change, kind: "days", dateList: [change.iso] } : change;
-      if (!applyChange(stateData, operation)) {
+      if (!applyStoredChange(stateData, change)) {
         discarded = true;
         if (change.kind === "holiday") rejectedRecords.push({ recordKey, change, raw });
       }
@@ -365,6 +366,17 @@ function readState() {
   }
 }
 
+function applyStoredChange(stateData, change) {
+  const operation = change.kind === "day" ? { ...change, kind: "days", dateList: [change.iso] } : change;
+  return applyChange(stateData, operation);
+}
+
+function availablePlanningYear(planningYear) {
+  return isAvailableYear(Number(planningYear))
+    ? planningYear
+    : String(Math.max(FIRST_YEAR, new Date().getFullYear()));
+}
+
 function loadState() {
   const stored = readState();
   if (stored) {
@@ -373,9 +385,7 @@ function loadState() {
       document.getElementById("storage-recovery-warning").hidden = false;
     }
   }
-  const savedYear = Number(state.planningYear);
-  const currentYear = Math.max(FIRST_YEAR, new Date().getFullYear());
-  state.planningYear = String(isAvailableYear(savedYear) ? savedYear : currentYear);
+  state.planningYear = availablePlanningYear(state.planningYear);
 }
 
 function changesToPersist(change, previousState) {
@@ -403,7 +413,7 @@ function writeRecord(storage, recordKey, recordValue) {
   else storage.setItem(recordKey, recordValue);
 }
 
-function writeChanges(change, stored) {
+function writeRecordBatch(updateRecords) {
   const writtenRecords = [];
   let storage;
   try {
@@ -415,6 +425,23 @@ function writeChanges(change, stored) {
       writtenRecords.push({ recordKey, previousValue, recordValue });
     }
 
+    updateRecords(storage, applyRecord);
+    return true;
+  } catch {
+    for (const { recordKey, previousValue, recordValue } of writtenRecords.reverse()) {
+      try {
+        // Otra pestaña puede haber editado ese registro después de escribirlo.
+        if (storage.getItem(recordKey) === recordValue) writeRecord(storage, recordKey, previousValue);
+      } catch {
+        showStorageWarning();
+      }
+    }
+    return false;
+  }
+}
+
+function writeChanges(change, stored) {
+  const saved = writeRecordBatch((storage, applyRecord) => {
     // Descarta las altas sobrantes del ámbito antes de liberar sus plazas.
     if (change.kind === "import" || (change.kind === "holiday" && change.recordValue === false)) {
       const holidayList = change.kind === "import" ? "customHolidays" : change.holidayList;
@@ -426,22 +453,10 @@ function writeChanges(change, stored) {
     }
     for (const operation of changesToPersist(change, stored.stateData)) {
       const recordKey = CHANGE_PREFIX + JSON.stringify(changeKey(operation));
-      const recordValue = operation.recordValue === false
-        ? null
-        : JSON.stringify(operation);
-      applyRecord(recordKey, recordValue);
+      applyRecord(recordKey, operation.recordValue === false ? null : JSON.stringify(operation));
     }
-  } catch {
-    for (const { recordKey, previousValue, recordValue } of writtenRecords.reverse()) {
-      try {
-        // Otra pestaña puede haber editado ese registro después de escribirlo.
-        if (storage.getItem(recordKey) === recordValue) writeRecord(storage, recordKey, previousValue);
-      } catch {
-        // El almacenamiento puede haber quedado inaccesible por completo.
-      }
-    }
-    showStorageWarning();
-  }
+  });
+  if (!saved) showStorageWarning();
 }
 
 function saveChange(change, refresh = renderAll) {
@@ -459,6 +474,85 @@ function saveChange(change, refresh = renderAll) {
   if (otherTabChanges) renderAll();
   else if (changed) refresh();
   return changed;
+}
+
+// ---- Copia del perfil ----
+function profileRecords(profile) {
+  return [
+    { kind: "planningYear", planningYear: profile.planningYear },
+    { kind: "region", region: profile.region },
+    ...Object.entries(profile.balanceStarts).map(([planningYear, iso]) => ({ kind: "balanceStarts", planningYear, iso })),
+    ...Object.entries(profile.carryoverUnits).map(([planningYear, recordValue]) => ({ kind: "carryoverUnits", planningYear, recordValue })),
+    ...Object.keys(profile.customOverrides).map((planningYear) => ({ kind: "customOverrides", planningYear, recordValue: true })),
+    ...Object.entries(profile.dayWeights).map(([iso, recordValue]) => ({ kind: "dayWeight", iso, recordValue })),
+    ...Object.values(profile.selections).flatMap((dates) => dates.map((iso) => ({ kind: "day", iso, recordValue: true }))),
+    ...profile.municipalHolidays.map((entry) => ({ ...entry, kind: "holiday", holidayList: "municipalHolidays", recordValue: true })),
+    ...profile.customHolidays.map((entry) => ({ ...entry, kind: "holiday", holidayList: "customHolidays", recordValue: true })),
+  ];
+}
+
+function profileFromRecords(records) {
+  if (!Array.isArray(records)) throw new Error("Perfil inválido");
+  const profile = createState();
+  const supplied = new Map();
+  for (const record of records) {
+    const identity = isRecord(record) && changeKey(record);
+    const key = JSON.stringify(identity);
+    if (!identity || supplied.has(key) || !applyStoredChange(profile, record)) throw new Error("Registro inválido");
+    supplied.set(key, record);
+  }
+  const canonical = profileRecords(profile);
+  if (canonical.length !== supplied.size || canonical.some((record) => {
+    const original = supplied.get(JSON.stringify(changeKey(record)));
+    return !original || Object.keys(record).length !== Object.keys(original).length ||
+      Object.entries(record).some(([field, value]) => original[field] !== value);
+  })) throw new Error("Perfil incompleto o inválido");
+  return profile;
+}
+
+async function encodeProfile(profile) {
+  const json = JSON.stringify(profileRecords(profile));
+  const input = new Blob([json]);
+  if (input.size > MAX_PROFILE_BYTES) throw new Error("Perfil demasiado grande");
+  const compressed = input.stream().pipeThrough(new CompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(compressed).arrayBuffer());
+  if (bytes.length > MAX_PROFILE_BYTES) throw new Error("Perfil demasiado grande");
+  return PROFILE_PREFIX + btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
+}
+
+async function decodeProfile(code) {
+  const text = code.replace(/\s/g, "");
+  if (!text.startsWith(PROFILE_PREFIX) || text.length > PROFILE_PREFIX.length + Math.ceil(MAX_PROFILE_BYTES / 3) * 4) {
+    throw new Error("Formato de perfil inválido");
+  }
+  const bytes = Uint8Array.from(atob(text.slice(PROFILE_PREFIX.length)), (char) => char.charCodeAt(0));
+  if (bytes.length > MAX_PROFILE_BYTES) throw new Error("Perfil demasiado grande");
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0;
+  let json = "";
+  try {
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      size += chunk.value.length;
+      if (size > MAX_PROFILE_BYTES) throw new Error("Perfil demasiado grande");
+      json += decoder.decode(chunk.value, { stream: true });
+    }
+    return profileFromRecords(JSON.parse(json + decoder.decode()));
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+}
+
+function replaceProfile(profile) {
+  const nextRecords = new Map(profileRecords(profile).map((record) =>
+    [CHANGE_PREFIX + JSON.stringify(changeKey(record)), JSON.stringify(record)],
+  ));
+  return writeRecordBatch((storage, applyRecord) => {
+    for (const key of Object.keys(storage)) {
+      if (key.startsWith(CHANGE_PREFIX) && !nextRecords.has(key)) applyRecord(key, null);
+    }
+    for (const [key, value] of nextRecords) applyRecord(key, value);
+  });
 }
 
 // ---- Render ----
@@ -1121,6 +1215,100 @@ function openWeightsDialog() {
 }
 
 // ---- Eventos ----
+const $profileButton = document.getElementById("profile-button");
+const $profileDialog = document.getElementById("profile-dialog");
+const $profileExport = document.getElementById("profile-export");
+const $profileImport = document.getElementById("profile-import");
+const $copyProfileButton = document.getElementById("copy-profile-button");
+const $importProfileButton = document.getElementById("import-profile-button");
+const $profileExportStatus = document.getElementById("profile-export-status");
+const $profileImportStatus = document.getElementById("profile-import-status");
+let profileDialogSession = 0;
+
+$profileButton.addEventListener("click", async () => {
+  const session = ++profileDialogSession;
+  document.getElementById("profile-result").textContent = "";
+  $profileExport.value = $profileImport.value = "";
+  $copyProfileButton.disabled = true;
+  $importProfileButton.disabled = false;
+  $profileExportStatus.textContent = "Generando código…";
+  $profileImportStatus.textContent = "";
+  $profileDialog.showModal();
+  try {
+    const stored = storageAvailable ? readState() : null;
+    const profile = stored
+      ? { ...stored.stateData, planningYear: state.planningYear, region: state.region }
+      : state;
+    const code = await encodeProfile(profile);
+    if (!$profileDialog.open || session !== profileDialogSession) return;
+    $profileExport.value = code;
+    $copyProfileButton.disabled = false;
+    $profileExportStatus.textContent = "";
+  } catch {
+    if ($profileDialog.open && session === profileDialogSession) {
+      $profileExportStatus.textContent = "No se pudo generar el código del perfil en este navegador.";
+    }
+  }
+});
+
+document.getElementById("close-profile-button").addEventListener("click", () => $profileDialog.close());
+$profileDialog.addEventListener("close", () => $profileButton.focus());
+
+$copyProfileButton.addEventListener("click", async () => {
+  const session = profileDialogSession;
+  try {
+    await navigator.clipboard.writeText($profileExport.value);
+    if ($profileDialog.open && session === profileDialogSession) $profileExportStatus.textContent = "Código copiado.";
+  } catch {
+    if (!$profileDialog.open || session !== profileDialogSession) return;
+    $profileExport.focus();
+    $profileExport.select();
+    $profileExportStatus.textContent = "Copia el código seleccionado.";
+  }
+});
+
+document.getElementById("profile-import-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if ($importProfileButton.disabled) return;
+  const session = profileDialogSession;
+  const code = $profileImport.value;
+  $importProfileButton.disabled = true;
+  $profileImportStatus.textContent = "Revisando código…";
+  try {
+    let profile;
+    try {
+      profile = await decodeProfile(code);
+    } catch {
+      if ($profileDialog.open && session === profileDialogSession) {
+        $profileImportStatus.textContent = "El código del perfil es inválido, está incompleto o no es compatible.";
+      }
+      return;
+    }
+    if (!$profileDialog.open || session !== profileDialogSession) return;
+    if ($profileImport.value !== code) {
+      $profileImportStatus.textContent = "El código cambió durante la revisión. Pulsa «Revisar e importar» de nuevo.";
+      return;
+    }
+    $profileImportStatus.textContent = "";
+    if (!window.confirm("Se reemplazarán los ajustes y selecciones de todos los años en este navegador. ¿Importar el perfil?")) return;
+    if (!replaceProfile(profile)) {
+      $profileImportStatus.textContent = "No se pudo guardar la copia en este navegador.";
+      return;
+    }
+    storageAvailable = true;
+    document.getElementById("storage-warning").textContent = "";
+    document.getElementById("storage-recovery-warning").hidden = true;
+    Object.assign(state, profile, { planningYear: availablePlanningYear(profile.planningYear) });
+    resetHolidayDrafts();
+    resetDayWeightForm();
+    renderAll();
+    $profileDialog.close();
+    document.getElementById("profile-result").textContent = "Perfil importado.";
+  } finally {
+    if (session === profileDialogSession) $importProfileButton.disabled = false;
+  }
+});
+
 function resetHolidayDrafts() {
   closeDatePicker();
   setDateControl($localHolidayDate, "");

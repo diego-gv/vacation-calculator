@@ -22,6 +22,8 @@ Con **Usar mis festivos** activo, **Avisos para la empresa** reúne las fechas e
 
 Para llevarte tus datos a otro navegador, pulsa **Mis datos** en la cabecera y copia el código de exportación. La copia contiene los datos de todos los años guardados. Para restaurarla, pega el código en **Código para importar**, pulsa **Revisar e importar** y confirma el reemplazo del perfil completo.
 
+La copia conserva la última fecha de modificación del perfil. Las copias anteriores y los perfiles que todavía no tienen fecha muestran el 1 de enero de 1970 hasta su siguiente modificación.
+
 ## Cómo se calcula el saldo
 
 Cada año parte de **24 unidades**. Usa **Arrastre** para ajustar el saldo inicial entre **−2 y +2 unidades**. El coste de cada fecha depende de su peso.

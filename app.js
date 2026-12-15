@@ -27,14 +27,22 @@ const HOLIDAY_TYPES = {
 };
 
 const CHANGE_PREFIX = "vacation-calculator:record:";
-const PROFILE_PREFIX = "VC1:";
+const LEGACY_PROFILE_PREFIX = "VC1:";
+const PROFILE_PREFIX = "VC2:";
 const MAX_PROFILE_BYTES = 5 * 1024 * 1024;
+const DEFAULT_LAST_MODIFIED = "1970-01-01T00:00:00.000Z";
+const profileDateFormat = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
 
 // ---- Estado ----
 function createState() {
   return {
     planningYear: String(FIRST_YEAR),
     region: DEFAULT_REGION,
+    lastModified: DEFAULT_LAST_MODIFIED,
     customHolidays: [],
     municipalHolidays: [],
     customOverrides: {}, // calendario personalizado activo por año
@@ -247,6 +255,13 @@ function applyChange(stateData, change) {
       if (!REGIONS.includes(region)) return false;
       stateData.region = region;
       break;
+    case "lastModified": {
+      if (typeof recordValue !== "string" || recordValue.length !== 24 || recordValue < DEFAULT_LAST_MODIFIED) return false;
+      const date = new Date(recordValue);
+      if (!Number.isFinite(date.getTime()) || date.toISOString() !== recordValue) return false;
+      stateData.lastModified = recordValue;
+      break;
+    }
     case "balanceStarts":
       if (!isStoredYear(planningYear) || !isStoredDate(iso) || !iso.startsWith(`${planningYear}-`) || iso > `${planningYear}-03-01`) return false;
       stateData.balanceStarts[planningYear] = iso;
@@ -320,8 +335,9 @@ function applyChange(stateData, change) {
 
 function changeKey({ kind, planningYear, region, holidayList, iso }) {
   switch (kind) {
-    case "planningYear": return ["planningYear"];
-    case "region": return ["region"];
+    case "planningYear":
+    case "region":
+    case "lastModified": return [kind];
     case "balanceStarts":
     case "carryoverUnits": return [kind, planningYear];
     case "customOverrides": return [kind, planningYear];
@@ -440,7 +456,7 @@ function writeRecordBatch(updateRecords) {
   }
 }
 
-function writeChanges(change, stored) {
+function writeChanges(change, stored, lastModified) {
   const saved = writeRecordBatch((storage, applyRecord) => {
     // Descarta las altas sobrantes del ámbito antes de liberar sus plazas.
     if (change.kind === "import" || (change.kind === "holiday" && change.recordValue === false)) {
@@ -451,7 +467,9 @@ function writeChanges(change, stored) {
             storage.getItem(recordKey) === raw) applyRecord(recordKey, null);
       }
     }
-    for (const operation of changesToPersist(change, stored.stateData)) {
+    const operations = changesToPersist(change, stored.stateData);
+    if (lastModified) operations.push({ kind: "lastModified", recordValue: lastModified });
+    for (const operation of operations) {
       const recordKey = CHANGE_PREFIX + JSON.stringify(changeKey(operation));
       applyRecord(recordKey, operation.recordValue === false ? null : JSON.stringify(operation));
     }
@@ -469,8 +487,15 @@ function saveChange(change, refresh = renderAll) {
     Object.assign(state, structuredClone(stateData));
   }
 
+  const previous = JSON.stringify(state);
   const changed = applyChange(state, change);
-  if (changed && stored) writeChanges(change, stored);
+  if (changed) {
+    const updatedPreference = stored && (change.kind === "planningYear" || change.kind === "region") &&
+      stored.stateData[change.kind] !== state[change.kind];
+    const modified = updatedPreference || JSON.stringify(state) !== previous;
+    if (modified) state.lastModified = new Date().toISOString();
+    if (stored) writeChanges(change, stored, modified ? state.lastModified : null);
+  }
   if (otherTabChanges) renderAll();
   else if (changed) refresh();
   return changed;
@@ -481,6 +506,7 @@ function profileRecords(profile) {
   return [
     { kind: "planningYear", planningYear: profile.planningYear },
     { kind: "region", region: profile.region },
+    { kind: "lastModified", recordValue: profile.lastModified },
     ...Object.entries(profile.balanceStarts).map(([planningYear, iso]) => ({ kind: "balanceStarts", planningYear, iso })),
     ...Object.entries(profile.carryoverUnits).map(([planningYear, recordValue]) => ({ kind: "carryoverUnits", planningYear, recordValue })),
     ...Object.keys(profile.customOverrides).map((planningYear) => ({ kind: "customOverrides", planningYear, recordValue: true })),
@@ -491,7 +517,7 @@ function profileRecords(profile) {
   ];
 }
 
-function profileFromRecords(records) {
+function profileFromRecords(records, legacy) {
   if (!Array.isArray(records)) throw new Error("Perfil inválido");
   const profile = createState();
   const supplied = new Map();
@@ -501,7 +527,7 @@ function profileFromRecords(records) {
     if (!identity || supplied.has(key) || !applyStoredChange(profile, record)) throw new Error("Registro inválido");
     supplied.set(key, record);
   }
-  const canonical = profileRecords(profile);
+  const canonical = profileRecords(profile).filter((record) => !legacy || record.kind !== "lastModified");
   if (canonical.length !== supplied.size || canonical.some((record) => {
     const original = supplied.get(JSON.stringify(changeKey(record)));
     return !original || Object.keys(record).length !== Object.keys(original).length ||
@@ -522,10 +548,11 @@ async function encodeProfile(profile) {
 
 async function decodeProfile(code) {
   const text = code.replace(/\s/g, "");
-  if (!text.startsWith(PROFILE_PREFIX) || text.length > PROFILE_PREFIX.length + Math.ceil(MAX_PROFILE_BYTES / 3) * 4) {
+  const prefix = text.startsWith(LEGACY_PROFILE_PREFIX) ? LEGACY_PROFILE_PREFIX : PROFILE_PREFIX;
+  if (!text.startsWith(prefix) || text.length > prefix.length + Math.ceil(MAX_PROFILE_BYTES / 3) * 4) {
     throw new Error("Formato de perfil inválido");
   }
-  const bytes = Uint8Array.from(atob(text.slice(PROFILE_PREFIX.length)), (char) => char.charCodeAt(0));
+  const bytes = Uint8Array.from(atob(text.slice(prefix.length)), (char) => char.charCodeAt(0));
   if (bytes.length > MAX_PROFILE_BYTES) throw new Error("Perfil demasiado grande");
   const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -537,7 +564,7 @@ async function decodeProfile(code) {
       if (size > MAX_PROFILE_BYTES) throw new Error("Perfil demasiado grande");
       json += decoder.decode(chunk.value, { stream: true });
     }
-    return profileFromRecords(JSON.parse(json + decoder.decode()));
+    return profileFromRecords(JSON.parse(json + decoder.decode()), prefix === LEGACY_PROFILE_PREFIX);
   } finally {
     await reader.cancel().catch(() => {});
   }
@@ -1217,6 +1244,7 @@ function openWeightsDialog() {
 // ---- Eventos ----
 const $profileButton = document.getElementById("profile-button");
 const $profileDialog = document.getElementById("profile-dialog");
+const $profileLastModified = document.getElementById("profile-last-modified");
 const $profileExport = document.getElementById("profile-export");
 const $profileImport = document.getElementById("profile-import");
 const $copyProfileButton = document.getElementById("copy-profile-button");
@@ -1239,6 +1267,8 @@ $profileButton.addEventListener("click", async () => {
     const profile = stored
       ? { ...stored.stateData, planningYear: state.planningYear, region: state.region }
       : state;
+    $profileLastModified.dateTime = profile.lastModified;
+    $profileLastModified.textContent = `${profileDateFormat.format(new Date(profile.lastModified))} UTC`;
     const code = await encodeProfile(profile);
     if (!$profileDialog.open || session !== profileDialogSession) return;
     $profileExport.value = code;

@@ -326,8 +326,10 @@
         <div class="profile-field">
           <label for="profile-export">Código para exportar</label>
           <textarea id="profile-export" rows="3" readonly spellcheck="false"></textarea>
-          <button id="copy-profile-button" class="secondary" type="button" disabled>Copiar código</button>
-          <p id="profile-export-status" role="status"></p>
+          <div class="profile-copy-actions">
+            <button id="copy-profile-button" class="secondary" type="button" disabled>Copiar código</button>
+            <span id="profile-export-status" role="status"></span>
+          </div>
         </div>
         <form id="profile-import-form" class="profile-field">
           <label for="profile-import">Código para importar</label>

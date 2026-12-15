@@ -160,6 +160,13 @@ main {
 }
 .profile-field button { justify-self: start; }
 .profile-field button:disabled { opacity: 0.55; cursor: default; }
+.profile-copy-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
 .profile-field p { margin: 0; font-size: 0.875rem; }
 .profile-field p:empty { display: none; }
 

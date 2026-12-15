@@ -1454,11 +1454,19 @@ $profileDialog.addEventListener("close", () => $profileButton.focus());
 
 $copyProfileButton.addEventListener("click", async () => {
   const session = profileDialogSession;
+  $copyProfileButton.disabled = true;
   try {
     await navigator.clipboard.writeText($profileExport.value);
-    if ($profileDialog.open && session === profileDialogSession) $profileExportStatus.textContent = "Código copiado.";
+    if (!$profileDialog.open || session !== profileDialogSession) return;
+    $profileExportStatus.textContent = "Código copiado";
+    setTimeout(() => {
+      if (!$profileDialog.open || session !== profileDialogSession) return;
+      $copyProfileButton.disabled = false;
+      $profileExportStatus.textContent = "";
+    }, 2000);
   } catch {
     if (!$profileDialog.open || session !== profileDialogSession) return;
+    $copyProfileButton.disabled = false;
     $profileExport.focus();
     $profileExport.select();
     $profileExportStatus.textContent = "Copia el código seleccionado.";

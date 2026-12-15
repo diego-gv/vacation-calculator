@@ -510,6 +510,8 @@ button.secondary {
   align-items: center;
   gap: 0.5rem 1rem;
 }
+#download-calendar-button:disabled { opacity: 0.55; cursor: default; }
+.calendar-download-status:not(:empty) { margin-bottom: 0.75rem; }
 
 .legend {
   display: grid;
@@ -577,7 +579,7 @@ button.secondary {
   pointer-events: none;
 }
 
-#calendar {
+.calendar-grid {
   --month-min-width: 160px;
   --month-max-width: 11.25rem;
   display: grid;
@@ -589,13 +591,26 @@ button.secondary {
 }
 
 @media (max-width: 46rem), (pointer: coarse) {
-  #calendar {
+  .calendar-grid {
     --month-min-width: 180px;
     --month-max-width: 12rem;
     row-gap: 0.9rem;
   }
 }
 
+.calendar-image {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 850px;
+  margin: 0;
+  box-shadow: none;
+}
+.calendar-image .calendar-grid {
+  --month-max-width: 11.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 0.75rem;
+}
 .calendar-year {
   grid-column: 1 / -1;
   margin: 0;

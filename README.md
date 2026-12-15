@@ -24,6 +24,8 @@ Para llevarte tus datos a otro navegador, pulsa **Mis datos** en la cabecera y c
 
 La copia conserva la última fecha de modificación del perfil. Las copias anteriores y los perfiles que todavía no tienen fecha muestran el 1 de enero de 1970 hasta su siguiente modificación.
 
+Pulsa el icono de descarga junto a **Ver pesos** para guardar en PNG el calendario del año visible y los dos meses de vista previa. La imagen incluye los días escogidos, los festivos y su leyenda.
+
 ## Cómo se calcula el saldo
 
 Cada año parte de **24 unidades**. Usa **Arrastre** para ajustar el saldo inicial entre **−2 y +2 unidades**. El coste de cada fecha depende de su peso.

@@ -202,8 +202,10 @@
               Colorear por peso
             </label>
             <button id="weights-button" class="secondary" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weights"></use></svg> Ver pesos</button>
+            <button id="download-calendar-button" class="secondary" type="button" aria-label="Descargar calendario como PNG" title="Descargar calendario como PNG"><svg class="ui-icon" aria-hidden="true"><use href="#icon-import"></use></svg></button>
           </div>
         </div>
+        <div id="calendar-download-status" class="calendar-download-status" role="status"></div>
         <div class="legend">
           <div class="calendar-legends">
             <div class="legend-row">
@@ -226,7 +228,7 @@
             </div>
           </div>
         </div>
-        <div id="calendar"></div>
+        <div id="calendar" class="calendar-grid"></div>
         <section class="holiday-notices" id="holiday-notices" aria-labelledby="holiday-notices-heading" hidden>
           <h3 id="holiday-notices-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-review"></use></svg> Avisos para la empresa</h3>
           <div id="holiday-notice-details"></div>

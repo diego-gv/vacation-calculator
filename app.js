@@ -1001,6 +1001,98 @@ function renderCalendar() {
   if (hadFocus) tabStop?.focus({ preventScroll: true });
 }
 
+// ---- Imagen del calendario ----
+function paintCalendarImage(canvas, image) {
+  const bounds = image.getBoundingClientRect();
+  const scale = 2;
+  canvas.width = Math.ceil(bounds.width * scale);
+  canvas.height = Math.ceil(bounds.height * scale);
+  const context = canvas.getContext("2d", { alpha: false });
+  if (!context) throw new Error("No se pudo dibujar el calendario");
+  context.scale(scale, scale);
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width / scale, canvas.height / scale);
+  context.textBaseline = "middle";
+  const range = document.createRange();
+
+  function drawBox(x, y, width, height, radius, fill, border, lineWidth, dashed = false) {
+    context.beginPath();
+    context.roundRect(x, y, width, height, radius);
+    if (fill) {
+      context.fillStyle = fill;
+      context.fill();
+    }
+    if (lineWidth) {
+      context.strokeStyle = border;
+      context.lineWidth = lineWidth;
+      context.setLineDash(dashed ? [3, 2] : []);
+      context.stroke();
+    }
+  }
+
+  function drawElement(element) {
+    const style = getComputedStyle(element);
+    if (style.display === "none" || style.visibility === "hidden") return;
+    const box = element.getBoundingClientRect();
+    const x = box.left - bounds.left;
+    const y = box.top - bounds.top;
+    const radius = style.borderTopLeftRadius.endsWith("%")
+      ? parseFloat(style.borderTopLeftRadius) * Math.min(box.width, box.height) / 100
+      : parseFloat(style.borderTopLeftRadius);
+    const background = style.backgroundColor === "rgba(0, 0, 0, 0)" ? null : style.backgroundColor;
+    const borderWidth = style.borderTopColor === "rgba(0, 0, 0, 0)" ? 0 : parseFloat(style.borderTopWidth);
+    if (background || borderWidth) {
+      drawBox(x, y, box.width, box.height, radius, background, style.borderTopColor, borderWidth, style.borderTopStyle === "dashed");
+    }
+    if (style.outlineStyle !== "none") {
+      const lineWidth = parseFloat(style.outlineWidth);
+      const gap = parseFloat(style.outlineOffset) + lineWidth / 2;
+      drawBox(x - gap, y - gap, box.width + 2 * gap, box.height + 2 * gap, radius + gap, null, style.outlineColor, lineWidth);
+    }
+    for (const node of element.childNodes) {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        drawElement(node);
+      } else if (node.nodeType === Node.TEXT_NODE && node.data.trim()) {
+        const text = node.data.trim();
+        const start = node.data.length - node.data.trimStart().length;
+        range.setStart(node, start);
+        range.setEnd(node, start + text.length);
+        const textBox = range.getBoundingClientRect();
+        context.fillStyle = style.color;
+        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        context.fillText(text, textBox.left - bounds.left, textBox.top - bounds.top + textBox.height / 2);
+      }
+    }
+  }
+
+  drawElement(image);
+}
+
+function calendarImageCanvas() {
+  const image = document.createElement("section");
+  image.className = "card calendar-image";
+  image.inert = true;
+  image.setAttribute("aria-hidden", "true");
+  const title = document.createElement("h2");
+  title.textContent = "Calendario";
+  const legend = $calendar.previousElementSibling.cloneNode(true);
+  legend.querySelectorAll(".carryover-info, .weight-legend").forEach((element) => element.remove());
+  const calendar = $calendar.cloneNode(true);
+  calendar.removeAttribute("id");
+  calendar.classList.remove("color-by-weight");
+  calendar.querySelectorAll(".unlimited, .max-2").forEach((day) => day.classList.remove("unlimited", "max-2"));
+  calendar.querySelectorAll(".year-charge, .year-note").forEach((label) => label.remove());
+  image.append(title, legend, calendar);
+  document.body.append(image);
+  try {
+    const canvas = document.createElement("canvas");
+    paintCalendarImage(canvas, image);
+    return canvas;
+  } finally {
+    image.remove();
+  }
+}
+
 function selectedDates(year) {
   return state.selections[year] || [];
 }
@@ -1647,6 +1739,32 @@ function updateWeightColors() {
 
 $colorByWeight.addEventListener("change", updateWeightColors);
 window.addEventListener("pageshow", updateWeightColors);
+
+const $downloadCalendarButton = document.getElementById("download-calendar-button");
+const $calendarDownloadStatus = document.getElementById("calendar-download-status");
+$downloadCalendarButton.addEventListener("click", async () => {
+  $downloadCalendarButton.disabled = true;
+  $calendarDownloadStatus.textContent = "";
+  const filename = `calendario-${state.planningYear}.png`;
+  try {
+    const canvas = calendarImageCanvas();
+    const png = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!png) throw new Error("No se pudo generar el PNG");
+    const url = URL.createObjectURL(png);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    $calendarDownloadStatus.textContent = "No se pudo descargar la imagen del calendario.";
+  } finally {
+    $downloadCalendarButton.disabled = false;
+  }
+});
+
 $weightsButton.addEventListener("click", openWeightsDialog);
 $closeWeightsButton.addEventListener("click", () => $weightsDialog.close());
 $weightsDialog.addEventListener("close", () => $weightsButton.focus());

@@ -99,3 +99,5 @@ python3 -m http.server 8000
 ```
 
 Abre <http://localhost:8000/test/mis-datos.html> para comprobar el saldo, la importación y el borrado del perfil, incluida la recuperación si falla el guardado. La prueba usa un almacén aislado.
+
+El proyecto se distribuye con la [licencia MIT](LICENSE).

@@ -99,7 +99,3 @@ python3 -m http.server 8000
 ```
 
 Abre <http://localhost:8000/test/mis-datos.html> para comprobar el saldo, la importación y el borrado del perfil, incluida la recuperación si falla el guardado. La prueba usa un almacén aislado.
-
-### GitHub Pages
-
-En **Settings → Pages**, el repositorio usa **Deploy from a branch** con la rama `main` y la carpeta **/ (root)**. El archivo [`.nojekyll`](.nojekyll) permite publicar los archivos estáticos directamente.

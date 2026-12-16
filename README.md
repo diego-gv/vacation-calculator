@@ -68,14 +68,15 @@ Los calendarios precargados tienen alcance autonómico. Para los festivos insula
 
 ## Mantener el proyecto
 
-La versión de la app sigue el orden mayor.menor.parche. Actualiza `APP_VERSION` en [`app.js`](app.js) al publicar una versión. El prefijo del código de copia indica el formato compatible y es independiente de la versión de la app.
+La versión de la app sigue el orden mayor.menor.parche. Actualiza `APP_VERSION` en [`assets/js/app.js`](assets/js/app.js) al publicar una versión. El prefijo del código de copia indica el formato compatible y es independiente de la versión de la app.
 
 Para comprobar **Mis datos**, ejecuta `python3 -m http.server 8000` desde la raíz y abre <http://localhost:8000/test/mis-datos.html>. La prueba usa un almacén aislado.
 
 | Archivo | Contenido |
 | --- | --- |
-| [`index.html`](index.html), [`styles.css`](styles.css) | Interfaz y estilos. |
-| [`app.js`](app.js) | Calendario, cálculo de unidades y almacenamiento local. |
+| [`index.html`](index.html), [`assets/css/styles.css`](assets/css/styles.css) | Interfaz y estilos. |
+| [`assets/js/app.js`](assets/js/app.js) | Calendario, cálculo de unidades y almacenamiento local. |
+| [`assets/favicon.png`](assets/favicon.png) | Icono de la pestaña. |
 | [`data/public_holidays.json`](data/public_holidays.json) | Fechas oficiales y enlace a cada resolución del BOE. |
 | [`data/generate_calendars.py`](data/generate_calendars.py) | Generador de [`data/calendars.js`](data/calendars.js), el archivo de datos que carga la aplicación. |
 
@@ -85,4 +86,4 @@ Para incorporar un año, añade su resolución y sus fechas en `data/public_holi
 python3 data/generate_calendars.py
 ```
 
-Cuando revises el calendario de jornada de un año, añade su entrada en `EXTRA_REDUCED_DATES_BY_YEAR` de `app.js` con las fechas excepcionales en formato `MM-DD`. Usa una lista vacía si la revisión confirma que solo se aplican las reglas generales.
+Cuando revises el calendario de jornada de un año, añade su entrada en `EXTRA_REDUCED_DATES_BY_YEAR` de `assets/js/app.js` con las fechas excepcionales en formato `MM-DD`. Usa una lista vacía si la revisión confirma que solo se aplican las reglas generales.

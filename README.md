@@ -18,14 +18,6 @@ La lista personalizada y la opción **Usar mis festivos** se conservan al cambia
 
 Con **Usar mis festivos** activo, **Avisos para la empresa** reúne las fechas en las que cambia si vas a trabajar. **A tener en cuenta** muestra las diferencias de fin de semana y las vacaciones escogidas en festivos de referencia.
 
-> Tus ajustes y selecciones se guardan en el navegador mediante `localStorage`.
-
-Para llevarte tus datos a otro navegador, pulsa **Mis datos** en la cabecera y copia el código de exportación. La copia contiene los datos de todos los años guardados. Para restaurarla, pega el código en **Código para importar**, pulsa **Revisar e importar** y confirma el reemplazo del perfil completo.
-
-La copia conserva la última fecha de modificación del perfil. Al revisar una copia se muestran esa fecha y la versión con la que se exportó. Cuando faltan, se indica **Sin fecha registrada** o **Versión de origen desconocida**, respectivamente.
-
-En **Mis datos**, pulsa **Limpiar datos** y confirma si quieres borrar las selecciones, los festivos añadidos, los pesos personalizados y los ajustes de todos los años de este navegador. El calendario oficial sigue disponible.
-
 Pulsa el icono de descarga junto a **Ver pesos** para guardar en PNG el calendario del año visible y los dos meses de vista previa. La imagen incluye los días escogidos, los festivos, su leyenda y los avisos del año siguiente.
 
 ## Cómo se calcula el saldo
@@ -66,11 +58,21 @@ Debajo de la descripción se indican los datos pendientes de incorporar para el 
 
 Los calendarios precargados tienen alcance autonómico. Para los festivos insulares de Canarias y las sustituciones de Arán, consulta las notas de la resolución de tu año y ajusta tu calendario personalizado según corresponda.
 
+## Mis datos
+
+Tus ajustes y selecciones se guardan en el navegador mediante `localStorage`. Los datos del archivo local, de `localhost` y de GitHub Pages se guardan por separado.
+
+Para llevarte tus datos a otro navegador, pulsa **Mis datos** en la cabecera y copia el código de exportación. La copia contiene los datos de todos los años guardados. Para restaurarla, pega el código en **Código para importar**, pulsa **Revisar e importar** y confirma el reemplazo del perfil completo.
+
+Las copias nuevas usan el prefijo `VC3:`. La app puede importar copias con los prefijos `VC1:`, `VC2:` y `VC3:`. Copia el código completo, incluido el prefijo.
+
+La copia conserva la última fecha de modificación del perfil. Al revisar una copia se muestran esa fecha y la versión con la que se exportó. Cuando faltan, se indica **Sin fecha registrada** o **Versión de origen desconocida**, respectivamente.
+
+En **Mis datos**, pulsa **Limpiar datos** y confirma si quieres borrar las selecciones, los festivos añadidos, los pesos personalizados y los ajustes de todos los años de este navegador. El calendario oficial sigue disponible.
+
 ## Mantener el proyecto
 
 La versión de la app sigue el orden mayor.menor.parche. Actualiza `APP_VERSION` en [`assets/js/app.js`](assets/js/app.js) al publicar una versión. El prefijo del código de copia indica el formato compatible y es independiente de la versión de la app.
-
-Para comprobar **Mis datos**, ejecuta `python3 -m http.server 8000` desde la raíz y abre <http://localhost:8000/test/mis-datos.html>. La prueba usa un almacén aislado.
 
 | Archivo | Contenido |
 | --- | --- |
@@ -87,3 +89,17 @@ python3 data/generate_calendars.py
 ```
 
 Cuando revises el calendario de jornada de un año, añade su entrada en `EXTRA_REDUCED_DATES_BY_YEAR` de `assets/js/app.js` con las fechas excepcionales en formato `MM-DD`. Usa una lista vacía si la revisión confirma que solo se aplican las reglas generales.
+
+### Pruebas
+
+Desde la raíz del repositorio, inicia un servidor local.
+
+```sh
+python3 -m http.server 8000
+```
+
+Abre <http://localhost:8000/test/mis-datos.html> para comprobar el saldo, la importación y el borrado del perfil, incluida la recuperación si falla el guardado. La prueba usa un almacén aislado.
+
+### GitHub Pages
+
+En **Settings → Pages**, el repositorio usa **Deploy from a branch** con la rama `main` y la carpeta **/ (root)**. El archivo [`.nojekyll`](.nojekyll) permite publicar los archivos estáticos directamente.

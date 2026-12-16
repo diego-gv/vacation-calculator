@@ -22,9 +22,9 @@ Con **Usar mis festivos** activo, **Avisos para la empresa** reúne las fechas e
 
 Para llevarte tus datos a otro navegador, pulsa **Mis datos** en la cabecera y copia el código de exportación. La copia contiene los datos de todos los años guardados. Para restaurarla, pega el código en **Código para importar**, pulsa **Revisar e importar** y confirma el reemplazo del perfil completo.
 
-La copia conserva la última fecha de modificación del perfil. Las copias anteriores y los perfiles que todavía no tienen fecha muestran el 1 de enero de 1970 hasta su siguiente modificación.
+La copia conserva la última fecha de modificación del perfil. Al revisar una copia se muestran esa fecha y la versión con la que se exportó. Cuando faltan, se indica **Sin fecha registrada** o **Versión de origen desconocida**, respectivamente.
 
-Al revisar una copia, la app indica con qué versión se exportó. Las copias anteriores a este cambio muestran **Versión de origen desconocida**.
+En **Mis datos**, pulsa **Limpiar datos** y confirma si quieres borrar las selecciones, los festivos añadidos, los pesos personalizados y los ajustes de todos los años de este navegador. El calendario oficial sigue disponible.
 
 Pulsa el icono de descarga junto a **Ver pesos** para guardar en PNG el calendario del año visible y los dos meses de vista previa. La imagen incluye los días escogidos, los festivos, su leyenda y los avisos del año siguiente.
 
@@ -69,6 +69,8 @@ Los calendarios precargados tienen alcance autonómico. Para los festivos insula
 ## Mantener el proyecto
 
 La versión de la app sigue el orden mayor.menor.parche. Actualiza `APP_VERSION` en [`app.js`](app.js) al publicar una versión. El prefijo del código de copia indica el formato compatible y es independiente de la versión de la app.
+
+Para comprobar **Mis datos**, ejecuta `python3 -m http.server 8000` desde la raíz y abre <http://localhost:8000/test/mis-datos.html>. La prueba usa un almacén aislado.
 
 | Archivo | Contenido |
 | --- | --- |

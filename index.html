@@ -323,7 +323,7 @@
       </header>
       <div class="modal-body profile-dialog-body">
         <p>La copia incluye días escogidos, festivos añadidos, pesos personalizados y ajustes de todos los años.</p>
-        <p>Última modificación: <time id="profile-last-modified"></time></p>
+        <p>Última modificación: <span id="profile-last-modified"></span></p>
         <div class="profile-field">
           <label for="profile-export">Código para exportar</label>
           <textarea id="profile-export" rows="3" readonly spellcheck="false"></textarea>
@@ -338,6 +338,10 @@
           <button id="import-profile-button" type="submit">Revisar e importar</button>
           <p id="profile-import-status" role="status"></p>
         </form>
+        <div class="profile-clear">
+          <button id="clear-profile-button" class="secondary" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"></use></svg> Limpiar datos</button>
+          <p id="profile-clear-status" class="note warning" role="status"></p>
+        </div>
       </div>
     </dialog>
 

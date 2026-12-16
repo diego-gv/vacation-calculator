@@ -161,7 +161,7 @@ main {
   resize: vertical;
 }
 .profile-field button { justify-self: start; }
-.profile-field button:disabled { opacity: 0.55; cursor: default; }
+.profile-field button:disabled, .profile-clear button:disabled { opacity: 0.55; cursor: default; }
 .profile-copy-actions {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -171,6 +171,14 @@ main {
 }
 .profile-field p { margin: 0; font-size: 0.875rem; }
 .profile-field p:empty { display: none; }
+.profile-clear {
+  margin-top: 1.1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #eee;
+}
+.profile-clear .secondary { color: var(--color-red); }
+.profile-clear p { margin: 0.4rem 0 0; }
+.profile-clear p:empty { display: none; }
 
 .modal-note {
   padding: 0.55rem 1.1rem 0;

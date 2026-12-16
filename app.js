@@ -1425,9 +1425,27 @@ const $profileExport = document.getElementById("profile-export");
 const $profileImport = document.getElementById("profile-import");
 const $copyProfileButton = document.getElementById("copy-profile-button");
 const $importProfileButton = document.getElementById("import-profile-button");
+const $clearProfileButton = document.getElementById("clear-profile-button");
 const $profileExportStatus = document.getElementById("profile-export-status");
 const $profileImportStatus = document.getElementById("profile-import-status");
+const $profileClearStatus = document.getElementById("profile-clear-status");
 let profileDialogSession = 0;
+
+function formatProfileDate(date) {
+  return date === DEFAULT_LAST_MODIFIED ? "Sin fecha registrada" : `${profileDateFormat.format(new Date(date))} UTC`;
+}
+
+function finishProfileReplacement(profile, message) {
+  storageAvailable = true;
+  document.getElementById("storage-warning").textContent = "";
+  document.getElementById("storage-recovery-warning").hidden = true;
+  Object.assign(state, profile, { planningYear: availablePlanningYear(profile.planningYear) });
+  resetHolidayDrafts();
+  resetDayWeightForm();
+  renderAll();
+  $profileDialog.close();
+  $profileResult.textContent = message;
+}
 
 $profileResult.addEventListener("animationend", () => {
   $profileResult.textContent = "";
@@ -1439,16 +1457,20 @@ $profileButton.addEventListener("click", async () => {
   $profileExport.value = $profileImport.value = "";
   $copyProfileButton.disabled = true;
   $importProfileButton.disabled = false;
+  $clearProfileButton.disabled = false;
   $profileExportStatus.textContent = "Generando código…";
   $profileImportStatus.textContent = "";
+  $profileClearStatus.textContent = "";
   $profileDialog.showModal();
   try {
     const stored = storageAvailable ? readState() : null;
     const profile = stored
       ? { ...stored.stateData, planningYear: state.planningYear, region: state.region }
       : state;
-    $profileLastModified.dateTime = profile.lastModified;
-    $profileLastModified.textContent = `${profileDateFormat.format(new Date(profile.lastModified))} UTC`;
+    const modifiedDate = document.createElement(profile.lastModified === DEFAULT_LAST_MODIFIED ? "span" : "time");
+    if (modifiedDate instanceof HTMLTimeElement) modifiedDate.dateTime = profile.lastModified;
+    modifiedDate.textContent = formatProfileDate(profile.lastModified);
+    $profileLastModified.replaceChildren(modifiedDate);
     const code = await encodeProfile(profile);
     if (!$profileDialog.open || session !== profileDialogSession) return;
     $profileExport.value = code;
@@ -1491,6 +1513,8 @@ document.getElementById("profile-import-form").addEventListener("submit", async 
   const session = profileDialogSession;
   const code = $profileImport.value;
   $importProfileButton.disabled = true;
+  $clearProfileButton.disabled = true;
+  $profileClearStatus.textContent = "";
   $profileImportStatus.textContent = "Revisando código…";
   try {
     let imported;
@@ -1510,23 +1534,30 @@ document.getElementById("profile-import-form").addEventListener("submit", async 
     $profileImportStatus.textContent = "";
     const { profile, appVersion } = imported;
     const source = appVersion ? `Copia exportada con la versión ${appVersion}` : "Versión de origen desconocida";
-    if (!window.confirm(`${source}\n\nSe reemplazarán los ajustes y selecciones de todos los años en este navegador. ¿Importar el perfil?`)) return;
+    const modifiedDate = formatProfileDate(profile.lastModified);
+    if (!window.confirm(`${source}\nÚltima modificación: ${modifiedDate}\n\nSe reemplazarán los ajustes y selecciones de todos los años en este navegador. ¿Importar el perfil?`)) return;
     if (!replaceProfile(profile)) {
       $profileImportStatus.textContent = "No se pudo guardar la copia en este navegador.";
       return;
     }
-    storageAvailable = true;
-    document.getElementById("storage-warning").textContent = "";
-    document.getElementById("storage-recovery-warning").hidden = true;
-    Object.assign(state, profile, { planningYear: availablePlanningYear(profile.planningYear) });
-    resetHolidayDrafts();
-    resetDayWeightForm();
-    renderAll();
-    $profileDialog.close();
-    $profileResult.textContent = "Perfil importado";
+    finishProfileReplacement(profile, "Perfil importado");
   } finally {
-    if (session === profileDialogSession) $importProfileButton.disabled = false;
+    if (session === profileDialogSession) {
+      $importProfileButton.disabled = false;
+      $clearProfileButton.disabled = false;
+    }
   }
+});
+
+$clearProfileButton.addEventListener("click", () => {
+  $profileClearStatus.textContent = "";
+  if (!window.confirm("Se borrarán los días escogidos, festivos añadidos, pesos personalizados y ajustes de todos los años en este navegador. ¿Limpiar los datos?")) return;
+  const profile = { ...createState(), lastModified: new Date().toISOString() };
+  if (!replaceProfile(profile)) {
+    $profileClearStatus.textContent = "No se pudieron borrar los datos de este navegador.";
+    return;
+  }
+  finishProfileReplacement(profile, "Datos locales borrados");
 });
 
 function resetHolidayDrafts() {

@@ -1,4 +1,4 @@
-# 🏖️ Calculadora de Vacaciones
+# 🏖️ Calculadora de vacaciones
 
 Compara tus festivos con los del calendario de referencia y calcula tu saldo. Usa la comparación para acordar cambios fuera del sistema habitual de vacaciones.
 

@@ -1,6 +1,6 @@
 "use strict";
 
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 
 // ---- Datos (data/calendars.js) ----
 const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
